@@ -75,13 +75,13 @@ p{margin:0}
 .card .go a{display:inline-flex;align-items:center;min-height:44px;color:var(--glass);font-weight:500;text-decoration:none}
 .card .go a:hover{text-decoration:underline}
 .card .go span{display:inline-flex;align-items:center;min-height:44px;color:var(--mut);font-size:15px}
-.brand-tile{display:flex;flex-direction:column;gap:6px;padding:24px;border-radius:18px;background:var(--panel);border:1px solid var(--line);text-decoration:none;transition:border-color .2s}
+.brand-tile{display:grid;grid-template-columns:44px minmax(0,1fr);column-gap:14px;row-gap:2px;align-items:center;padding:14px 16px;border-radius:14px;background:var(--panel);border:1px solid var(--line);text-decoration:none;transition:border-color .2s}
 .brand-tile:hover{border-color:var(--glass)}
 .brand-tile:focus-visible{outline:2px solid var(--glass);outline-offset:3px}
-.brand-tile img{width:56px;height:56px;object-fit:contain;margin-bottom:8px}
-.brand-tile b{font:700 24px "Noto Serif TC",serif}
-.brand-tile span{color:var(--glass);font-size:14px}
-.brand-tile em{font-style:normal;color:var(--mut);font-size:15px;margin-top:4px}
+.brand-tile img{width:44px!important;height:44px!important;object-fit:contain;grid-row:span 2;margin:0}
+.brand-tile b{font:700 19px "Noto Serif TC",serif;display:flex;align-items:baseline;gap:8px}
+.brand-tile span{color:var(--glass);font-size:13px;font-weight:400;font-family:inherit}
+.brand-tile em{font-style:normal;color:var(--mut);font-size:13.5px}
 .brand-tile.jiu img{background:#1E3320;border-radius:14px;padding:4px}
 .brand-tile.tie img{background:#111214;border-radius:14px;padding:8px}
 .brand-head{display:flex;align-items:center;gap:18px}
@@ -183,9 +183,9 @@ footer .wrap{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;
       <p>每個品牌各做各的事：一個看懂市場，一個好好過生活，一個玩著學投資。</p>
     </div>
     <div class="grid3">
-      <a class="brand-tile" href="#chao"><img src="img/logo-mark.webp" alt="" width="56" height="56" style="border-radius:50%"><b>思潮行者</b><span>財經短影音</span><em>每天幾分鐘，看懂美股、台股與產業熱門。</em></a>
-      <a class="brand-tile tie" href="#tiese"><img src="img/tiese.webp" alt="" width="56" height="56" style="border-radius:12px;padding:0;background:none"><b>鐵色</b><span>生活實用工具品牌</span><em>沉穩、好用，每天都想打開。</em></a>
-      <a class="brand-tile jiu" href="#jiuju"><img src="img/jiuzang.webp?v=2" alt="" width="56" height="56" style="border-radius:12px;padding:0;background:none"><b>韭藏</b><span>遊戲</span><em>在遊戲裡看懂市場。</em></a>
+      <a class="brand-tile" href="#chao"><img src="img/logo-mark.webp" alt="" width="56" height="56" style="border-radius:50%"><b>思潮行者<span>財經短影音</span></b><em>每天幾分鐘，看懂美股、台股與產業熱門。</em></a>
+      <a class="brand-tile tie" href="#tiese"><img src="img/tiese.webp" alt="" width="56" height="56" style="border-radius:12px;padding:0;background:none"><b>鐵色<span>生活實用工具品牌</span></b><em>沉穩、好用，每天都想打開。</em></a>
+      <a class="brand-tile jiu" href="#jiuju"><img src="img/jiuzang.webp?v=2" alt="" width="56" height="56" style="border-radius:12px;padding:0;background:none"><b>韭藏<span>遊戲</span></b><em>在遊戲裡看懂市場。</em></a>
     </div>
   </div>
 </section>

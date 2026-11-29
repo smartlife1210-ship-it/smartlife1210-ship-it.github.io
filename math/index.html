@@ -29,10 +29,8 @@ header{display:flex;align-items:flex-end;justify-content:space-between;gap:16px;
 .fb{height:40px;padding:0 14px;border-radius:12px;border:1px solid var(--line);background:transparent;color:var(--text);font-size:14px}
 .fb:hover{border-color:var(--or)}
 .hr{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
-.views{display:inline-flex;align-items:center;gap:6px;height:40px;padding:0 14px;border-radius:12px;background:var(--card);border:1px solid var(--line);font-size:13px;color:var(--mut);white-space:nowrap}
+.views{margin-top:10px;font-size:11.5px;color:var(--dim)}
 .views[hidden]{display:none}
-.views b{color:var(--text);font-size:15px}
-.views svg{flex-shrink:0}
 /* 聲明 */
 .notice{background:var(--redbg);border:1px solid #5a2328;border-radius:14px;padding:12px 16px;margin-bottom:12px;font-size:14px;line-height:1.75;color:#ffd0d0}
 .notice b{color:var(--red);font-size:15px}
@@ -215,6 +213,21 @@ footer{margin-top:28px;padding-top:16px;border-top:1px solid var(--line);font-si
  .star.on{background:transparent}
  .dh .star{position:static;height:44px}
 }
+.showmore{display:none}
+.vote{margin:4px 0;background:linear-gradient(135deg,#221a12,#1b1d21);border:1px solid #4a3420;border-radius:16px;padding:14px 16px}
+.vq{font-size:16px;font-weight:700}
+.vote ul{margin:8px 0 12px;padding-left:20px;font-size:13.5px;color:#c9ccd1;line-height:1.8}
+.va{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.vbtn{height:42px;padding:0 18px;border-radius:12px;border:0;background:var(--or);color:#111214;font-weight:700;font-size:15px}
+.vbtn.on{background:var(--okbg);color:var(--ok);cursor:default}
+.vbar{height:10px;border-radius:5px;background:#2a2d33;overflow:hidden;margin:0 0 12px}.vbar i{display:block;height:100%;background:linear-gradient(90deg,var(--or),#ffc27a);border-radius:5px}
+.vbtn:not(.on){animation:pulse 1.8s infinite}
+.vc{font-size:13px;color:var(--mut)}.vc b{color:var(--or2)}
+@media (max-width:600px){
+ .rows:not(.all) .mhide{display:none}
+ .showmore{display:block;width:100%;height:46px;margin-top:8px;border-radius:14px;border:1px solid var(--line);background:var(--card);color:var(--text);font-size:15px}
+ .rows.all+.showmore{display:none}
+}
 @media (prefers-reduced-motion:reduce){.ticker .run{animation:none;flex-wrap:wrap;white-space:normal}.rc.urgent .when,.ticker .today i{animation:none}}
 </style>
 </head>
@@ -222,7 +235,7 @@ footer{margin-top:28px;padding-top:16px;border-top:1px solid var(--line);font-si
 <div class="wrap">
 <header>
   <div class="brand"><div class="bt"><b>數競通</b><a class="by" href="https://smartlife1210-ship-it.github.io/" target="_blank" rel="noopener" title="前往思潮行者工作室網站"><img src="data:image/webp;base64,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" alt="" width="22" height="22">思潮行者工作室 免費提供 ↗</a></div><span>台灣國小到高中數學競賽，一頁看完</span></div>
-  <div class="hr"><span class="views" id="views" hidden></span><button class="fb" data-fb="">回報錯誤／新增比賽</button></div>
+  <div class="hr"><button class="fb" data-fb="">回報錯誤／新增比賽</button></div>
 </header>
 
 <details class="notice-m">
@@ -262,9 +275,8 @@ footer{margin-top:28px;padding-top:16px;border-top:1px solid var(--line);font-si
 <main id="view"></main>
 
 <footer>
-  「題目來源」指比賽本身是台灣自辦，還是國際組織命題、台灣協會承辦；「決賽在海外」指最後一關要出國比（初賽通常都在台灣）。<br>
-  標「預估」的日期是依上一屆推估的月份，官方尚未公布。難度為整理者依題型與晉級門檻給的參考，非官方分級。<br>
-  尚未收錄：<span id="missing"></span>。知道資料？<button data-fb="" data-r="new" style="background:none;border:0;color:var(--or2);text-decoration:underline;padding:0;font-size:12px">點此提供</button>
+  標「預估」的日期依上一屆推估，官方尚未公布；難度僅供參考，非官方分級。
+  <div class="views" id="views" hidden></div>
 </footer>
 </div>
 
@@ -584,14 +596,16 @@ const GC='https://shujingtong.goatcounter.com'; // GoatCounter 流量統計
 // 回饋信箱（拆開寫，避免被爬蟲直接抓到）
 const FB_MAIL=['smartlife1210','gmail.com'].join('@');
 // 瀏覽人次累計達到這個數字才公開顯示（0 = 一開始就顯示）
-const VIEWS_MIN=1000;
+const VIEWS_MIN=10;
+const MOBILE_N=8; // 手機版先顯示幾張卡片
+const VOTE_PATH='vote-app';const VOTE_GOAL=100; // GoatCounter 事件名稱：希望做成 App
 {
 const T={reg_open:'開放報名',reg_close:'報名截止',verify:'核對資料',site:'公布考場',ticket:'准考證',exam:'考試',result:'放榜',award:'頒獎／寄送',final:'決賽',train:'培訓',other:'公告'};
 const GR=['幼','小一','小二','小三','小四','小五','小六','國一','國二','國三','高一','高二','高三'];
 const WK='日一二三四五六';
 const DIFF=['','入門','基礎','中等','進階','選拔級'];
 const ST={verified:['本屆簡章已查證','ok'],partial:['部分查證','or'],reference:['依上屆推估','est']};
-const S={g:null,reg:'all',ab:'all',fmt:'all',star:'all',q:'',tab:'list',done:false};
+const S={all:false,g:null,reg:'all',ab:'all',fmt:'all',star:'all',q:'',tab:'list',done:false};
 let stars=new Set();
 try{stars=new Set(JSON.parse(localStorage.getItem('sjt-stars')||'[]'))}catch(e){}
 const saveStars=()=>{try{localStorage.setItem('sjt-stars',JSON.stringify([...stars]))}catch(e){}};
@@ -657,12 +671,12 @@ function whenHTML(c,e){
 function pathHTML(c){
   return c.stages.map((s,i)=>{const ab=c.abroad&&i===c.stages.length-1&&i>0;return `<span class="st ${ab?'ab':''}">${esc(s.n)}<small>${esc(s.w)}${ab?' · 海外':''}</small></span>`}).join('<span class="ar">→</span>');
 }
-function rowHTML(c){
+function rowHTML(c,mh){
   const e=headline(c),st=stateOf(c),gm=gradeMatch(c);
   const hot=e&&!isEst(e)&&e.t==='reg_close'&&days(e)<=14, urgent=hot&&days(e)<=3, done=!e;
   const regOn=!!nextEv(c,['reg_open','reg_close']); // 還能報名（報名中、即將開放、預估）才顯示費用與「可越級報考」；年級一律顯示
   const ab=c.abroad?'<span class="tag blue">決賽：'+esc(c.abroad)+'</span>':'<span class="tag">全程在台灣</span>';
-  return `<div class="rline"><button class="rc ${hot?'hot':''} ${urgent?'urgent':''} ${done?'done':''} ${regOn?'':'closed'}" data-id="${c.id}">
+  return `<div class="rline${mh?' mhide':''}"><button class="rc ${hot?'hot':''} ${urgent?'urgent':''} ${done?'done':''} ${regOn?'':'closed'}" data-id="${c.id}">
    ${whenHTML(c,e)}
    <div class="nm"><div class="t">${esc(c.name)}<span class="vs ${c.status}">${c.status==='verified'?'✓ 已查證':ST[c.status][0]}</span></div><div class="o">${esc(c.gradeText)}${c.cross?' · '+esc(c.cross):''}</div>
      <div class="mm">${regOn?esc(c.fee):''}${c.abroad?'<span class="ab">✈ 決賽在'+esc(c.abroad)+'</span>':''}</div>
@@ -672,6 +686,20 @@ function rowHTML(c){
   </button><button class="star ${stars.has(c.id)?'on':''}" data-star="${c.id}" aria-label="追蹤 ${esc(c.name)}">${stars.has(c.id)?'★':'☆'}</button></div>`;
 }
 
+let voteN=null;const voted=()=>{try{return localStorage.getItem('sjt-vote-app')==='1'}catch(_){return false}};
+function voteHTML(){
+  const v=voted(),n=Math.max(voteN||0,v?1:0),pct=Math.min(100,n/VOTE_GOAL*100);
+  return `<div class="vote"><div class="vq">📱 想要數競通 App 嗎？滿 ${VOTE_GOAL} 位家長 +1 就開始做！</div>
+   <ul><li>匿名記錄孩子報名的比賽和成績</li><li>報名截止、考試、放榜前推播提醒</li></ul>
+   <div class="vbar"><i style="width:${Math.max(pct,2)}%"></i></div>
+   <div class="va"><button class="vbtn ${v?'on':''}" id="vbtn" type="button" ${v?'disabled':''}>${v?'✓ 已 +1，謝謝！':'+1 我想要'}</button><span class="vc">目前 <b>${n.toLocaleString('zh-TW')}</b> / ${VOTE_GOAL} 位家長</span></div></div>`;
+}
+function doVote(){
+  if(voted())return;
+  try{localStorage.setItem('sjt-vote-app','1')}catch(_){}
+  try{if(window.goatcounter&&window.goatcounter.count)window.goatcounter.count({path:VOTE_PATH,title:'想要做成App',event:true})}catch(_){}
+  voteN=(voteN||0)+1;render();
+}
 function render(){
   {const n=(S.ab!=='all')+(S.fmt!=='all')+(S.star!=='all')+(S.q.trim()?1:0);document.getElementById('mcnt').innerHTML=n?' <b>'+n+'</b>':'';}
   const list=filtered();
@@ -683,8 +711,9 @@ function render(){
   document.getElementById('c-cal').textContent=evs.length;
   let h='';
   if(S.tab==='list'){
-    h=(rows.length?'<div class="rows">'+rows.map(x=>rowHTML(x.c)).join('')+'</div>':(S.reg==='open'?'<div class="empty">目前沒有正在報名中的比賽（只算官方已公布截止日的）。可以看看「即將報名」</div>':'<div class="empty">沒有符合條件的比賽，試試放寬年級或地點</div>'))
-     +'<div class="addmore"><span>找不到孩子要考的比賽？告訴我們，查證後會加進來。</span><button class="fb" data-fb="" data-r="new">新增一項比賽</button></div>';
+    const more=rows.length>MOBILE_N?`<button class="showmore" id="showmore" type="button">看更多比賽（還有 ${rows.length-MOBILE_N} 項）</button>`:'';
+    h=(rows.length?'<div class="rows'+(S.all?' all':'')+'">'+rows.map((x,i)=>(i===Math.min(3,rows.length)?voteHTML():'')+rowHTML(x.c,i>=MOBILE_N)).join('')+(rows.length<=3?voteHTML():'')+'</div>'+more:(S.reg==='open'?'<div class="empty">目前沒有正在報名中的比賽（只算官方已公布截止日的）。可以看看「即將報名」</div>':'<div class="empty">沒有符合條件的比賽，試試放寬年級或地點</div>'))
+     +(rows.length?'':voteHTML())+'<div class="addmore"><span>找不到孩子要考的比賽？告訴我們，查證後會加進來。</span><button class="fb" data-fb="" data-r="new">新增一項比賽</button></div>';
   }else{
     const by={};evs.forEach(x=>{const k=x.e.d.slice(0,7);(by[k]=by[k]||[]).push(x)});
     h=Object.keys(by).sort().map(m=>{const [y,mo]=m.split('-');return `<div class="month"><h3>${y} 年 ${+mo} 月</h3>`+by[m].map(({c,e})=>`<button class="ev" data-id="${c.id}" style="${isPast(e)?'opacity:.45':''}"><span class="d ${isEst(e)?'e':''}">${isEst(e)?'月內（預估）':fmtD(e)}</span><span class="k ${e.t}">${T[e.t]}</span><span class="n">${esc(c.name)}<small>${esc(e.note||c.gradeText)}</small></span></button>`).join('')+'</div>'}).join('')||'<div class="empty">沒有符合條件的日期</div>';
@@ -743,7 +772,6 @@ function openFb(id,r){
 function closeAll(){['drawer','dlg','mask'].forEach(i=>document.getElementById(i).classList.remove('on'))}
 
 document.getElementById('asof').textContent=ASOF.replace(/-/g,'/')+'（'+WK[dt(ASOF).getDay()]+'）';
-document.getElementById('missing').textContent=MISSING.join('、');
 document.getElementById('asof2').textContent=ASOF.slice(5).replace('-','/').replace(/^0/,'');
 document.getElementById('mmore').addEventListener('click',()=>{const p=document.querySelector('.panel');const o=p.classList.toggle('open');document.getElementById('mmore').setAttribute('aria-expanded',o)});
 document.getElementById('fbC').innerHTML='<option value="">其他／新增一項比賽</option>'+COMPS.map(c=>`<option value="${c.id}">${esc(c.name)}</option>`).join('');
@@ -784,6 +812,8 @@ document.getElementById('fbCp').addEventListener('click',async()=>{
 });
 document.addEventListener('click',e=>{
   const f=e.target.closest('[data-fb]');if(f){openFb(f.dataset.fb,f.dataset.r);return}
+  if(e.target.closest('#showmore')){S.all=true;render();return}
+  if(e.target.closest('#vbtn')){doVote();return}
   const s=e.target.closest('[data-star]');
   if(s){const id=s.dataset.star;stars.has(id)?stars.delete(id):stars.add(id);saveStars();render();if(document.getElementById('drawer').classList.contains('on'))openDetail(id);return}
   const c=e.target.closest('[data-id]');if(c)openDetail(c.dataset.id);
@@ -796,10 +826,11 @@ ticker();render();
   const eye='<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>';
   if(!/github\.io$/.test(location.hostname))return;
   try{const sc=document.createElement('script');sc.async=true;sc.src='https://gc.zgo.at/count.js';sc.dataset.goatcounter=GC+'/count';document.body.appendChild(sc)}catch(_){}
+  fetch(GC+'/counter/'+VOTE_PATH+'.json').then(r=>r.ok?r.json():null).then(j=>{if(j){voteN=parseInt(String(j.count||'0').replace(/[^0-9]/g,''),10)||0;if(S.tab==='list')render()}}).catch(()=>{});
   try{const r=await fetch(GC+'/counter/TOTAL.json');if(!r.ok)return;const s=await r.json();
     const total=parseInt(String(s.count||'0').replace(/[^0-9]/g,''),10)||0;
     if(total<VIEWS_MIN)return;
-    el.innerHTML=eye+'累計 <b>'+total.toLocaleString('zh-TW')+'</b> 人次';el.hidden=false;
+    el.textContent='累計瀏覽 '+total.toLocaleString('zh-TW')+' 人次';el.hidden=false;
   }catch(_){}
 })();
 }

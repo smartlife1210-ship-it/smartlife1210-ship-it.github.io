@@ -30,10 +30,8 @@ header{display:flex;align-items:flex-end;justify-content:space-between;gap:16px;
 .fb{height:40px;padding:0 14px;border-radius:12px;border:1px solid var(--line);background:transparent;color:var(--text);font-size:14px}
 .fb:hover{border-color:var(--or)}
 .hr{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
-.views{display:inline-flex;align-items:center;gap:6px;height:40px;padding:0 14px;border-radius:12px;background:var(--card);border:1px solid var(--line);font-size:13px;color:var(--mut);white-space:nowrap}
+.views{margin-top:10px;font-size:11.5px;color:var(--dim)}
 .views[hidden]{display:none}
-.views b{color:var(--text);font-size:15px}
-.views svg{flex-shrink:0}
 /* 聲明 */
 .notice{background:var(--redbg);border:1px solid #5a2328;border-radius:14px;padding:12px 16px;margin-bottom:12px;font-size:14px;line-height:1.75;color:#ffd0d0}
 .notice b{color:var(--red);font-size:15px}
@@ -215,6 +213,21 @@ footer{margin-top:28px;padding-top:16px;border-top:1px solid var(--line);font-si
  .star{position:absolute;top:6px;right:4px;width:38px;height:38px;border:0;background:transparent}
  .star.on{background:transparent}
  .dh .star{position:static;height:44px}
+}
+.showmore{display:none}
+.vote{margin:4px 0;background:linear-gradient(135deg,#221a12,#1b1d21);border:1px solid #4a3420;border-radius:16px;padding:14px 16px}
+.vq{font-size:16px;font-weight:700}
+.vote ul{margin:8px 0 12px;padding-left:20px;font-size:13.5px;color:#c9ccd1;line-height:1.8}
+.va{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.vbtn{height:42px;padding:0 18px;border-radius:12px;border:0;background:var(--or);color:#111214;font-weight:700;font-size:15px}
+.vbtn.on{background:var(--okbg);color:var(--ok);cursor:default}
+.vbar{height:10px;border-radius:5px;background:#2a2d33;overflow:hidden;margin:0 0 12px}.vbar i{display:block;height:100%;background:linear-gradient(90deg,var(--or),#ffc27a);border-radius:5px}
+.vbtn:not(.on){animation:pulse 1.8s infinite}
+.vc{font-size:13px;color:var(--mut)}.vc b{color:var(--or2)}
+@media (max-width:600px){
+ .rows:not(.all) .mhide{display:none}
+ .showmore{display:block;width:100%;height:46px;margin-top:8px;border-radius:14px;border:1px solid var(--line);background:var(--card);color:var(--text);font-size:15px}
+ .rows.all+.showmore{display:none}
 }
 @media (prefers-reduced-motion:reduce){.ticker .run{animation:none;flex-wrap:wrap;white-space:normal}.rc.urgent .when,.ticker .today i{animation:none}}
 

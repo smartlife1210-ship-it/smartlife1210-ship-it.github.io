@@ -735,7 +735,7 @@ ticker();render();
   const eye='<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>';
   if(!/github\.io$/.test(location.hostname))return;
   try{const sc=document.createElement('script');sc.async=true;sc.src='https://gc.zgo.at/count.js';sc.dataset.goatcounter=GC+'/count';document.body.appendChild(sc)}catch(_){}
-  try{const r=await fetch(GC+'/counter/'+encodeURIComponent('/math/')+'.json');if(!r.ok)return;const s=await r.json();
+  try{const r=await fetch(GC+'/counter/TOTAL.json');if(!r.ok)return;const s=await r.json();
     const total=parseInt(String(s.count||'0').replace(/[^0-9]/g,''),10)||0;
     if(total<VIEWS_MIN)return;
     el.innerHTML=eye+'累計 <b>'+total.toLocaleString('zh-TW')+'</b> 人次';el.hidden=false;

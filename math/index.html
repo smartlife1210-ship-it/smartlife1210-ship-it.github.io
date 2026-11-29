@@ -735,8 +735,10 @@ ticker();render();
   const eye='<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>';
   if(!/github\.io$/.test(location.hostname))return;
   try{const sc=document.createElement('script');sc.async=true;sc.src='https://gc.zgo.at/count.js';sc.dataset.goatcounter=GC+'/count';document.body.appendChild(sc)}catch(_){}
-  try{const r=await fetch(GC+'/counter/TOTAL.json');if(!r.ok)return;const s=await r.json();
-    const total=parseInt(String(s.count||'0').replace(/[^0-9]/g,''),10)||0;
+  try{// 數競通所有分頁的人次加總（不含總站和遊戲頁）；之後新增比賽分頁要加進這個清單
+    const PAGES=['/math/','/math/amc1012/','/math/amc8/','/math/apmo/','/math/apmops/','/math/ausamc/','/math/egmo/','/math/gmec/','/math/imas/','/math/imc/','/math/kc/','/math/mkt/','/math/mwb/','/math/olpci/','/math/olpct/','/math/omc/','/math/phimo/','/math/som/','/math/tmt46/','/math/tmt8/','/math/trmle/','/math/trmlh/','/math/trmlj/','/math/ukimc/','/math/ukjmc/','/math/wmi/','/math/wmtc/'];
+    const one=p=>fetch(GC+'/counter/'+encodeURIComponent(p)+'.json').then(r=>r.ok?r.json():{count:'0'}).then(s=>parseInt(String(s.count||'0').replace(/[^0-9]/g,''),10)||0).catch(()=>0);
+    const total=(await Promise.all(PAGES.map(one))).reduce((a,b)=>a+b,0);
     if(total<VIEWS_MIN)return;
     el.innerHTML=eye+'累計 <b>'+total.toLocaleString('zh-TW')+'</b> 人次';el.hidden=false;
   }catch(_){}

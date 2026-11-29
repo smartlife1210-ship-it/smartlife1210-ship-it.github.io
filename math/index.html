@@ -827,8 +827,10 @@ ticker();render();
   if(!/github\.io$/.test(location.hostname))return;
   try{const sc=document.createElement('script');sc.async=true;sc.src='https://gc.zgo.at/count.js';sc.dataset.goatcounter=GC+'/count';document.body.appendChild(sc)}catch(_){}
   fetch(GC+'/counter/'+VOTE_PATH+'.json').then(r=>r.ok?r.json():null).then(j=>{if(j){voteN=parseInt(String(j.count||'0').replace(/[^0-9]/g,''),10)||0;if(S.tab==='list')render()}}).catch(()=>{});
-  try{const r=await fetch(GC+'/counter/TOTAL.json');if(!r.ok)return;const s=await r.json();
-    const total=parseInt(String(s.count||'0').replace(/[^0-9]/g,''),10)||0;
+  try{// 只加總數競通自己的頁面（首頁＋每個比賽頁），不含總站和遊戲頁；比賽頁清單由 COMPS 自動產生
+    const PAGES=['/math/',...COMPS.map(c=>'/math/'+c.id+'/')];
+    const one=p=>fetch(GC+'/counter/'+encodeURIComponent(p)+'.json').then(r=>r.ok?r.json():{count:'0'}).then(s=>parseInt(String(s.count||'0').replace(/[^0-9]/g,''),10)||0).catch(()=>0);
+    const total=(await Promise.all(PAGES.map(one))).reduce((a,b)=>a+b,0);
     if(total<VIEWS_MIN)return;
     el.textContent='累計瀏覽 '+total.toLocaleString('zh-TW')+' 人次';el.hidden=false;
   }catch(_){}

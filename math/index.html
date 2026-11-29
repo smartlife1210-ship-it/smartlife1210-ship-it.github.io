@@ -636,15 +636,16 @@ function render(){
 function soonItems(){
   const items=[];
   COMPS.forEach(c=>c.events.forEach(e=>{if(isEst(e)||isPast(e))return;const d=days(e);
-    if(e.t==='reg_close'&&d<=14)items.push({d,c,e,lab:'報名截止',txt:'報名'+(d===0?'<b>今天截止</b>':'剩 <b>'+d+' 天</b>'),cls:'reg_close'});
-    else if(['exam','final'].includes(e.t)&&d<=7)items.push({d,c,e,lab:T[e.t],txt:esc(e.note||T[e.t])+'：<b>'+(d===0?'今天':d+' 天後')+'</b>',cls:e.t});
-    else if(['ticket','site','result','verify'].includes(e.t)&&d<=10)items.push({d,c,e,lab:T[e.t],txt:T[e.t]+'：<b>'+fmtD(e)+'</b>',cls:e.t});
+    if(d>7)return; // 跑馬燈只顯示近一週
+    if(e.t==='reg_close')items.push({d,c,e,lab:'報名截止',txt:'報名'+(d===0?'<b>今天截止</b>':'剩 <b>'+d+' 天</b>'),cls:'reg_close'});
+    else if(['exam','final'].includes(e.t))items.push({d,c,e,lab:T[e.t],txt:esc(e.note||T[e.t])+'：<b>'+(d===0?'今天':d+' 天後')+'</b>',cls:e.t});
+    else if(['ticket','site','result','verify'].includes(e.t))items.push({d,c,e,lab:T[e.t],txt:T[e.t]+'：<b>'+fmtD(e)+'</b>',cls:e.t});
   }));
   return items.sort((a,b)=>a.d-b.d);
 }
 function ticker(){
   const items=soonItems();
-  const html=items.length?items.map(x=>`<span>${esc(x.c.name)} ${x.txt}</span>`).join(''):'<span>近兩週沒有截止或考試，先把想追的比賽按 ☆ 收藏</span>';
+  const html=items.length?items.map(x=>`<span>${esc(x.c.name)} ${x.txt}</span>`).join(''):'<span>近一週沒有截止或考試，先把想追的比賽按 ☆ 收藏</span>';
   document.getElementById('run').innerHTML=html+html;
   const t=today;document.getElementById('tday').textContent=`今天 ${t.getMonth()+1}/${t.getDate()}（${WK[t.getDay()]}）`;
 }

@@ -42,7 +42,7 @@ header{display:flex;align-items:flex-end;justify-content:space-between;gap:16px;
 .ticker .today{flex-shrink:0;height:100%;display:flex;align-items:center;gap:8px;padding:0 14px;background:var(--orbg);color:#ffb27a;font-weight:700;font-size:14px}
 .ticker .today i{width:8px;height:8px;border-radius:4px;background:var(--or);animation:blink 1.4s infinite}
 .ticker .lane{flex:1;overflow:hidden;mask-image:linear-gradient(90deg,transparent,#000 24px,#000 calc(100% - 24px),transparent)}
-.ticker .run{display:inline-flex;gap:36px;white-space:nowrap;animation:run 40s linear infinite;padding-left:12px;font-size:14px}
+.ticker .run{display:inline-flex;gap:36px;white-space:nowrap;animation:run 28s linear infinite;padding-left:12px;font-size:14px}
 .ticker:hover .run{animation-play-state:paused}
 .ticker .run span b{color:var(--or2)}
 @keyframes run{from{transform:translateX(0)}to{transform:translateX(-50%)}}
@@ -167,6 +167,54 @@ footer{margin-top:28px;padding-top:16px;border-top:1px solid var(--line);font-si
 .btn.g{background:transparent;border:1px solid var(--line);color:var(--text);font-weight:500}
 @media (max-width:900px){.rc{grid-template-columns:84px minmax(0,1fr);gap:12px}.rc .path{grid-column:1/-1}.rc .side{grid-column:1/-1;flex-direction:row;flex-wrap:wrap;align-items:center}}
 @media (max-width:600px){.wrap{padding:14px 12px 50px}.brand b{font-size:24px}.ev{grid-template-columns:70px 1fr}.ev .k{grid-column:2;justify-self:start}.ev .n{grid-column:1/-1}.facts{grid-template-columns:1fr}.tabs{flex-wrap:wrap}.tabs label{font-size:12px;padding-bottom:13px}.star{width:38px}.ticker .today span{display:none}}
+/* 手機精簡版 */
+.notice-m{display:none}
+.mmore{display:none}
+.mm{display:none}
+.more{display:contents}
+@media (max-width:600px){
+ header{margin-bottom:10px;gap:8px}
+ .brand>span{display:none}
+ .hr .fb{display:none}
+ .notice{display:none}
+ .notice-m{display:block;background:var(--redbg);border:1px solid #5a2328;border-radius:12px;padding:9px 12px;margin-bottom:10px;font-size:13px;color:#ffd0d0;line-height:1.6}
+ .notice-m summary{list-style:none;cursor:pointer;display:flex;align-items:center;gap:4px;flex-wrap:wrap}
+ .notice-m summary::-webkit-details-marker{display:none}
+ .notice-m summary b{color:var(--red)}
+ .notice-m .more-t{margin-left:auto;color:var(--red);font-size:12.5px}
+ .notice-m[open] .more-t{visibility:hidden}
+ .notice-m div{margin-top:6px;font-size:13px}
+ .notice-m button{background:none;border:0;color:var(--red);font-weight:700;text-decoration:underline;padding:0;font-size:13px}
+ .ticker{height:40px;margin-bottom:10px}
+ .panel{padding:12px;border-radius:14px;margin-bottom:10px}
+ .lbl{margin-bottom:6px}
+ .row{margin-top:10px;gap:8px}
+ .mmore{display:inline-flex;align-items:center;gap:4px;height:40px;padding:0 12px;border-radius:12px;border:1px solid var(--line);background:transparent;color:var(--text);font-size:14px}
+ .mmore b{display:inline-block;min-width:18px;height:18px;line-height:18px;border-radius:9px;background:var(--or);color:#111214;font-size:11px;text-align:center;margin-left:2px}
+ .more{display:none;width:100%;flex-wrap:wrap;gap:8px}
+ .panel.open .more{display:flex}
+ .panel.open .mmore{border-color:var(--or)}
+ .seg button{padding:0 11px;font-size:13.5px}
+ .search{min-width:100%}
+ .rows{gap:8px}
+ .rline{position:relative}
+ .rc{grid-template-columns:70px minmax(0,1fr);gap:12px;padding:12px 44px 12px 12px;border-radius:14px}
+ .rc .path,.rc .side{display:none}
+ .when{padding:7px 4px}
+ .when b{font-size:18px}
+ .when.est b{font-size:15px}
+ .nm .t{font-size:15px}
+ .vs{display:block;margin:2px 0 0;font-size:11.5px}
+ .vs.verified{color:var(--dim)}
+ .nm .o{margin-top:2px}
+ .mm:empty{display:none}
+ .mm{display:flex;flex-wrap:wrap;gap:4px 10px;font-size:13px;color:var(--text);margin-top:4px;font-weight:500}
+ .mm .ab{color:var(--blue);font-weight:400}
+ .tags{margin-top:6px}
+ .star{position:absolute;top:6px;right:4px;width:38px;height:38px;border:0;background:transparent}
+ .star.on{background:transparent}
+ .dh .star{position:static;height:44px}
+}
 @media (prefers-reduced-motion:reduce){.ticker .run{animation:none;flex-wrap:wrap;white-space:normal}.rc.urgent .when,.ticker .today i{animation:none}}
 </style>
 </head>
@@ -177,6 +225,10 @@ footer{margin-top:28px;padding-top:16px;border-top:1px solid var(--line);font-si
   <div class="hr"><span class="views" id="views" hidden></span><button class="fb" data-fb="">回報錯誤／新增比賽</button></div>
 </header>
 
+<details class="notice-m">
+  <summary><b>資料更新 <span id="asof2"></span></b>｜以主辦單位公告為準<span class="more-t">說明 ▾</span></summary>
+  <div>本網站係盡力收集各主辦單位官方資訊，詳細競賽辦法仍依主辦單位公布為主；報名、繳費請一律至官方網站辦理。如有錯誤，或有我們還沒收錄的比賽，請隨時<button data-fb="">點此回饋</button>；我們收到後會查證更新，恕不個別回覆。</div>
+</details>
 <div class="notice" role="note">
   <b>資料最後更新：<span id="asof"></span></b><br>
   本網站係盡力收集各主辦單位官方資訊，詳細競賽辦法仍依主辦單位公布為主；報名、繳費請一律至官方網站辦理。如有錯誤，或有我們還沒收錄的比賽，請隨時<button data-fb="">點此回饋</button>；我們收到後會查證更新，恕不個別回覆。
@@ -192,10 +244,13 @@ footer{margin-top:28px;padding-top:16px;border-top:1px solid var(--line);font-si
   <div class="grades" id="grades"></div>
   <div class="row">
     <div class="seg" id="reg"><button data-v="all" class="on">全部狀態</button><button data-v="open">報名中</button><button data-v="soon">即將報名</button></div>
+    <button class="mmore" id="mmore" type="button" aria-expanded="false">更多篩選<span id="mcnt"></span> ▾</button>
+    <div class="more" id="more">
     <div class="seg" id="abroad"><button data-v="all" class="on">全部地點</button><button data-v="tw">全程在台灣</button><button data-v="ab">決賽在海外</button></div>
     <div class="seg" id="fmt"><button data-v="all" class="on">個人＋團體</button><button data-v="個人">個人</button><button data-v="團體">團體</button></div>
     <div class="seg" id="star"><button data-v="all" class="on">全部</button><button data-v="star">★ 我的追蹤</button></div>
     <input class="search" id="q" type="search" placeholder="搜尋比賽或主辦單位，例如 AMC、九九" aria-label="搜尋">
+    </div>
   </div>
 </section>
 
@@ -605,16 +660,20 @@ function pathHTML(c){
 function rowHTML(c){
   const e=headline(c),st=stateOf(c),gm=gradeMatch(c);
   const hot=e&&!isEst(e)&&e.t==='reg_close'&&days(e)<=14, urgent=hot&&days(e)<=3, done=!e;
-  return `<div class="rline"><button class="rc ${hot?'hot':''} ${urgent?'urgent':''} ${done?'done':''}" data-id="${c.id}">
+  const regOn=!!nextEv(c,['reg_open','reg_close']); // 還能報名（報名中、即將開放、預估）才顯示費用與「可越級報考」；年級一律顯示
+  const ab=c.abroad?'<span class="tag blue">決賽：'+esc(c.abroad)+'</span>':'<span class="tag">全程在台灣</span>';
+  return `<div class="rline"><button class="rc ${hot?'hot':''} ${urgent?'urgent':''} ${done?'done':''} ${regOn?'':'closed'}" data-id="${c.id}">
    ${whenHTML(c,e)}
    <div class="nm"><div class="t">${esc(c.name)}<span class="vs ${c.status}">${c.status==='verified'?'✓ 已查證':ST[c.status][0]}</span></div><div class="o">${esc(c.gradeText)}${c.cross?' · '+esc(c.cross):''}</div>
-     <div class="tags"><span class="tag ${st.cls}">${st.txt}</span>${gm.up?'<span class="tag or">可越級報考</span>':''}${gm.unk?'<span class="tag est">年級待查</span>':''}</div></div>
+     <div class="mm">${regOn?esc(c.fee):''}${c.abroad?'<span class="ab">✈ 決賽在'+esc(c.abroad)+'</span>':''}</div>
+     <div class="tags"><span class="tag ${st.cls}">${st.txt}</span>${regOn&&gm.up?'<span class="tag or">可越級報考</span>':''}${regOn&&gm.unk?'<span class="tag est">年級待查</span>':''}</div></div>
    <div class="path">${pathHTML(c)}</div>
-   <div class="side"><b>${esc(c.fee)}</b><span>${esc(c.format)} · ${origin(c)}</span>${c.abroad?'<span class="tag blue">決賽：'+esc(c.abroad)+'</span>':'<span class="tag">全程在台灣</span>'}</div>
+   <div class="side">${regOn?`<b>${esc(c.fee)}</b>`:''}<span>${esc(c.format)} · ${origin(c)}</span>${ab}</div>
   </button><button class="star ${stars.has(c.id)?'on':''}" data-star="${c.id}" aria-label="追蹤 ${esc(c.name)}">${stars.has(c.id)?'★':'☆'}</button></div>`;
 }
 
 function render(){
+  {const n=(S.ab!=='all')+(S.fmt!=='all')+(S.star!=='all')+(S.q.trim()?1:0);document.getElementById('mcnt').innerHTML=n?' <b>'+n+'</b>':'';}
   const list=filtered();
   const rows=list.map(c=>({c,e:headline(c)})).filter(x=>S.done||x.e)
     .sort((a,b)=>{if(!a.e)return 1;if(!b.e)return -1;return key(a.e)-key(b.e)||(isEst(a.e)-isEst(b.e))});
@@ -685,6 +744,8 @@ function closeAll(){['drawer','dlg','mask'].forEach(i=>document.getElementById(i
 
 document.getElementById('asof').textContent=ASOF.replace(/-/g,'/')+'（'+WK[dt(ASOF).getDay()]+'）';
 document.getElementById('missing').textContent=MISSING.join('、');
+document.getElementById('asof2').textContent=ASOF.slice(5).replace('-','/').replace(/^0/,'');
+document.getElementById('mmore').addEventListener('click',()=>{const p=document.querySelector('.panel');const o=p.classList.toggle('open');document.getElementById('mmore').setAttribute('aria-expanded',o)});
 document.getElementById('fbC').innerHTML='<option value="">其他／新增一項比賽</option>'+COMPS.map(c=>`<option value="${c.id}">${esc(c.name)}</option>`).join('');
 const gEl=document.getElementById('grades');
 gEl.innerHTML='<div class="grp"><button class="chip on" data-g="">全部</button></div>'+[['幼兒',[0]],['國小',[1,2,3,4,5,6]],['國中',[7,8,9]],['高中',[10,11,12]]].map(([n,gs])=>`<div class="grp"><i>${n}</i>${gs.map(g=>`<button class="chip" data-g="${g}">${GR[g]}</button>`).join('')}</div>`).join('');
@@ -735,10 +796,8 @@ ticker();render();
   const eye='<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>';
   if(!/github\.io$/.test(location.hostname))return;
   try{const sc=document.createElement('script');sc.async=true;sc.src='https://gc.zgo.at/count.js';sc.dataset.goatcounter=GC+'/count';document.body.appendChild(sc)}catch(_){}
-  try{// 數競通所有分頁的人次加總（不含總站和遊戲頁）；之後新增比賽分頁要加進這個清單
-    const PAGES=['/math/','/math/amc1012/','/math/amc8/','/math/apmo/','/math/apmops/','/math/ausamc/','/math/egmo/','/math/gmec/','/math/imas/','/math/imc/','/math/kc/','/math/mkt/','/math/mwb/','/math/olpci/','/math/olpct/','/math/omc/','/math/phimo/','/math/som/','/math/tmt46/','/math/tmt8/','/math/trmle/','/math/trmlh/','/math/trmlj/','/math/ukimc/','/math/ukjmc/','/math/wmi/','/math/wmtc/'];
-    const one=p=>fetch(GC+'/counter/'+encodeURIComponent(p)+'.json').then(r=>r.ok?r.json():{count:'0'}).then(s=>parseInt(String(s.count||'0').replace(/[^0-9]/g,''),10)||0).catch(()=>0);
-    const total=(await Promise.all(PAGES.map(one))).reduce((a,b)=>a+b,0);
+  try{const r=await fetch(GC+'/counter/TOTAL.json');if(!r.ok)return;const s=await r.json();
+    const total=parseInt(String(s.count||'0').replace(/[^0-9]/g,''),10)||0;
     if(total<VIEWS_MIN)return;
     el.innerHTML=eye+'累計 <b>'+total.toLocaleString('zh-TW')+'</b> 人次';el.hidden=false;
   }catch(_){}

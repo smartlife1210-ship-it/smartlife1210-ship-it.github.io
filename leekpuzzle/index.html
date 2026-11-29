@@ -118,5 +118,6 @@ const io=new IntersectionObserver(()=>{const r1=c1.getBoundingClientRect(), r2=c
 io.observe(c1); io.observe(c2); addEventListener('scroll',()=>io.takeRecords()&&0,{passive:true});
 setInterval(()=>{const r1=c1.getBoundingClientRect(), r2=c2.getBoundingClientRect(); const vis=x=>x.bottom>0&&x.top<innerHeight; st.classList.toggle('on', !vis(r1)&&!vis(r2));},400);
 </script>
+<script>if(/github\.io$/.test(location.hostname)){var s=document.createElement('script');s.async=true;s.src='https://gc.zgo.at/count.js';s.dataset.goatcounter='https://shujingtong.goatcounter.com/count';document.body.appendChild(s)}</script>
 </body>
 </html>

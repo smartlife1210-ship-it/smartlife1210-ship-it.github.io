@@ -310,9 +310,11 @@ footer .wrap{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;
 </main>
 
 <footer>
-  <div class="wrap"><span>© 2026 思潮行者工作室</span><span>App Store 為 Apple Inc. 的服務標章</span></div>
+  <div class="wrap"><span>© 2026 思潮行者工作室</span><span id="views" hidden></span><span>App Store 為 Apple Inc. 的服務標章</span></div>
 </footer>
 
-<script>if(/github\.io$/.test(location.hostname)){var s=document.createElement('script');s.async=true;s.src='https://gc.zgo.at/count.js';s.dataset.goatcounter='https://shujingtong.goatcounter.com/count';document.body.appendChild(s)}</script>
+<script>(function(){if(!/github\.io$/.test(location.hostname))return;var GC='https://shujingtong.goatcounter.com',MIN=300;
+var s=document.createElement('script');s.async=true;s.src='https://gc.zgo.at/count.js';s.dataset.goatcounter=GC+'/count';document.body.appendChild(s);
+fetch(GC+'/counter/TOTAL.json').then(function(r){return r.ok?r.json():null}).then(function(j){if(!j)return;var n=parseInt(String(j.count||'0').replace(/[^0-9]/g,''),10)||0;if(n<MIN)return;var el=document.getElementById('views');el.textContent='累計 '+n.toLocaleString('zh-TW')+' 人次參觀';el.hidden=false}).catch(function(){})})();</script>
 </body>
 </html>

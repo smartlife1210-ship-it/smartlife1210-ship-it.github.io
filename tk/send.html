@@ -1,0 +1,5 @@
+<!doctype html><meta charset=utf-8><body>loading...<script>
+(async()=>{const f=new URLSearchParams(location.search).get('f');const r=await fetch(f);const b=await r.arrayBuffer();
+const type=f.endsWith('.mp4')?'video/mp4':'image/jpeg';
+window.opener.postMessage({kind:'tkfile',name:f,type,buf:b},'*',[b]);document.body.textContent='sent '+f+' '+b.byteLength;setTimeout(()=>window.close(),800)})();
+</script>

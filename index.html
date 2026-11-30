@@ -317,6 +317,7 @@ footer .wrap{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;
 
 <script>(function(){if(!/github\.io$/.test(location.hostname))return;var GC='https://shujingtong.goatcounter.com',MIN=0;
 var s=document.createElement('script');s.async=true;s.src='https://gc.zgo.at/count.js';s.dataset.goatcounter=GC+'/count';document.body.appendChild(s);
-fetch(GC+'/counter/TOTAL.json').then(function(r){return r.ok?r.json():null}).then(function(j){if(!j)return;var n=parseInt(String(j.count||'0').replace(/[^0-9]/g,''),10)||0;if(n<MIN)return;var el=document.getElementById('views');el.textContent='累計 '+n.toLocaleString('zh-TW')+' 人次參觀';el.hidden=false}).catch(function(){})})();</script>
+function one(p){return fetch(GC+'/counter/'+encodeURIComponent(p)+'.json').then(function(r){return r.ok?r.json():{count:'0'}}).then(function(j){return parseInt(String(j.count||'0').replace(/[^0-9]/g,''),10)||0}).catch(function(){return 0})}
+Promise.all([one('/'),one('/index.html')]).then(function(a){var n=a[0]+a[1];if(n<MIN)return;var el=document.getElementById('views');el.textContent='累計 '+n.toLocaleString('zh-TW')+' 人次參觀';el.hidden=false})})();</script>
 </body>
 </html>

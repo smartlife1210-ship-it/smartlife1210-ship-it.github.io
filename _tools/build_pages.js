@@ -87,6 +87,7 @@ h1{font-size:26px;line-height:1.35;margin:0 0 8px;font-weight:900}
 .rel a span{font-size:12.5px;color:var(--mut);white-space:nowrap}
 .rel a:hover{border-color:var(--or)}
 .notice{margin-top:18px}
+.pn{display:block!important}
 @media (max-width:600px){h1{font-size:22px}.facts{grid-template-columns:1fr 1fr}}
 </style>
 </head>
@@ -111,12 +112,93 @@ ${nextBox}
 <h2 class="h4">比賽關卡</h2><div>${c.stages.map((s,i)=>`<div class="stg"><div class="no"><b>${i+1}</b><s></s></div><div class="c"><b>${esc(s.n)}</b><div>${esc(s.w)} · ${esc(s.p)}</div></div></div>`).join('')}</div>
 <h2 class="h4">完整時程（報名、考場、准考證、考試、放榜、頒獎）</h2><div class="tl">${evs.map(e=>`<div class="tli ${isPast(e)?'past':''} ${e===nx?'next':''}"><div class="top"><b>${T[e.t]}</b><span>${fmtDY(e)}</span>${isEst(e)?'<span class="tag est">預估</span>':''}${isPast(e)?'<span class="tag">已過</span>':''}${e===nx?'<span class="tag or">下一步</span>':''}</div>${e.note?`<div class="nt">${esc(e.note)}</div>`:''}</div>`).join('')}</div>
 <h2 class="h4">官方簡章與網站</h2><div class="links">${c.links.map(l=>`<a href="${encodeURI(decodeURI(l.u))}" target="_blank" rel="noopener">${esc(l.t)}<span>↗</span></a>`).join('')}</div>
-<div class="notice"><b>資料最後更新：${ASOF.replace(/-/g,'/')}</b><br>本網站盡力整理各主辦單位公開資訊，詳細競賽辦法仍以主辦單位公布為主。如有錯誤或疏漏，歡迎<a href="mailto:${mail}?subject=${encodeURIComponent('數競通回報：' + sn)}">來信回報</a>（恕不個別回覆）。</div>
+<div class="notice pn"><b>資料最後更新：${ASOF.replace(/-/g,'/')}</b><br>本網站盡力整理各主辦單位公開資訊，詳細競賽辦法仍以主辦單位公布為主。如有錯誤或疏漏，歡迎<a href="mailto:${mail}?subject=${encodeURIComponent('數競通回報：' + sn)}">來信回報</a>（恕不個別回覆）。</div>
 <a class="cta" href="../">看全部 ${COMPS.length} 個數學比賽，依年級、日期篩選 →</a>
 ${rel.length ? `<h2 class="h4">同年級接下來的比賽</h2><div class="rel">${rel.map(({x,n})=>`<a href="../${x.id}/">${esc(short(x))}<span>${T[n.t]} ${fmtDY(n)}</span></a>`).join('')}</div>` : ''}
 <footer>數競通｜台灣國小到高中數學競賽一覽。資料整理自各主辦單位官方簡章與公告。</footer>
 </main>
 <script>(function(){var t=new Date();t.setHours(0,0,0,0);document.querySelectorAll('[data-cd]').forEach(function(el){var p=el.dataset.cd.split('-').map(Number),n=Math.round((new Date(p[0],p[1]-1,p[2])-t)/864e5);if(n<0)el.remove();else el.textContent=n===0?'今天':'還有 '+n+' 天'})})();
+if(/github\\.io$/.test(location.hostname)){var s=document.createElement('script');s.async=true;s.src='https://gc.zgo.at/count.js';s.dataset.goatcounter='https://shujingtong.goatcounter.com/count';document.body.appendChild(s)}</script>
+</body>
+</html>
+`;
+}
+
+// ===== 全年一覽表：直的是月份、橫的是比賽 =====
+const ABBR={wmi:'WMI',imc:'IMC',kc:'卓越盃',apmops:'APMOPS',olpct:'奧林匹克團體',trmle:'TRML 國小',trmlj:'TRML 國中',amc8:'AMC 8',amc1012:'AMC 10/12',imas:'IMAS',omc:'OMC',ukimc:'UKMT IMC',ukjmc:'UKMT JMC',mwb:'MWB',som:'SoM',mkt:'袋鼠數學',gmec:'GMEC',olpci:'奧林匹克個人',phimo:'PHIMO',tmt46:'TMT 4/6',tmt8:'TMT 8',ausamc:'澳洲 AMC',trmlh:'TRML 高中',egmo:'EGMO',apmo:'APMO',wmtc:'WMTC'};
+const abbr = c => c.abbr || ABBR[c.id] || c.name.split(/\s+/)[0];
+const GS = ['幼','小1','小2','小3','小4','小5','小6','國1','國2','國3','高1','高2','高3'];
+const gshort = c => (c.gmin == null && c.gmax == null) ? '年級待查' : (GS[c.gmin ?? 0] + (c.gmax != null && c.gmax !== c.gmin ? '–' + GS[c.gmax] : ''));
+const TT = {reg_open:['開報','op'],reg_close:['截止','rc'],exam:['考試','ex'],result:['放榜','rs'],final:['決賽','fn']};
+function tablePage() {
+  // 固定表：1–12 月，每個月列出往年大約在這個月「報名截止」的比賽（不分年份、不寫日期）
+  const months = [1,2,3,4,5,6,7,8,9,10,11,12];
+  const mon = e => Number(e.d.slice(5,7));
+  const regM = c => { const e = c.events.find(e => e.t === 'reg_close') || c.events.find(e => e.t === 'reg_open'); return e ? mon(e) : null; };
+  const items = m => COMPS.filter(c => regM(c) === m).sort((a, b) => abbr(a).localeCompare(abbr(b), 'zh-Hant'));
+  const noReg = COMPS.filter(c => regM(c) === null);
+  const chip = c => `<a class="ch" href="../${c.id}/" data-lo="${c.gmin ?? ''}" data-hi="${c.gmax ?? ''}">${esc(abbr(c))}<small>${gshort(c)}</small></a>`;
+  const url = SITE + 'table/';
+  const title = `數學競賽報名月份一覽表：每個月要報名哪些比賽｜數競通`;
+  const desc = `台灣國小到高中 ${COMPS.length} 個數學競賽，依歷屆時程整理每個月要報名哪些比賽，可依年級篩選。`;
+  return `<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>${esc(title)}</title>
+<meta name="description" content="${esc(desc)}">
+<link rel="canonical" href="${url}">
+<meta property="og:title" content="數學競賽一覽表｜數競通">
+<meta property="og:description" content="${esc(desc)}">
+<meta property="og:url" content="${url}">
+${FONTS}
+<style>${CSS}
+.tp{max-width:900px}
+.crumb{font-size:13px;margin-bottom:14px}.crumb a{text-decoration:none}
+.top1{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:14px}
+.top1 .logo{font-size:20px;font-weight:900;color:var(--text);text-decoration:none;letter-spacing:1px}
+h1{font-size:24px;line-height:1.35;margin:0 0 6px;font-weight:900}
+.sub{color:var(--mut);font-size:13.5px;margin:0 0 12px}
+.bar{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:12px}
+.bar select{height:40px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--text);padding:0 12px;font-size:14px}
+.lg{display:flex;gap:6px;flex-wrap:wrap;font-size:12px}
+.lg span{border-radius:7px;padding:4px 9px;font-weight:700}
+.mo{display:grid;grid-template-columns:64px 1fr;gap:12px;align-items:start;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px;margin-bottom:8px}
+.mo>b{font-size:20px;font-weight:900;padding-top:4px;text-align:center}
+.mo>b small{display:block;font-size:11px;color:var(--mut);font-weight:400}
+.chs{display:flex;flex-wrap:wrap;gap:6px}
+.ch{display:inline-flex;align-items:center;gap:6px;border-radius:9px;padding:6px 10px;text-decoration:none;font-size:14px;color:var(--text);background:#22252b;border:1px solid var(--line)}
+.ch small{font-size:11.5px;color:var(--mut)}
+.ch:hover{border-color:var(--or)}
+.kop b,.lg .kop{background:#2a2218;color:#ffcf9e}
+.krc b,.lg .krc{background:var(--orbg);color:var(--or2)}
+.kex b,.lg .kex{background:#3a1d22;color:#ff9aa2}
+.krs b,.lg .krs{background:var(--okbg);color:var(--ok)}
+.kfn b,.lg .kfn{background:#14263d;color:var(--blue)}
+.none{color:var(--dim);font-size:13px;padding-top:6px}
+.hide{display:none}
+.cta{display:block;text-align:center;background:var(--or);color:#1a1008;font-weight:700;font-size:15px;border-radius:14px;padding:14px;margin:18px 0 10px;text-decoration:none}
+.notice{margin-top:14px}
+.pn{display:block!important}
+@media (max-width:600px){h1{font-size:20px}.mo{grid-template-columns:48px 1fr;gap:10px;padding:10px}.mo>b{font-size:17px}.ch{font-size:13.5px;padding:5px 9px}}
+</style>
+</head>
+<body>
+<main class="wrap tp">
+<nav class="crumb"><a href="../">← 數競通｜比賽列表</a></nav>
+<div class="top1"><a class="logo" href="../">數競通</a>${BADGE}</div>
+<h1>數學競賽報名月份一覽表</h1>
+<p class="sub">目前收錄 ${COMPS.length} 個比賽，依歷屆時程整理每個月大約要報名哪些比賽（以報名截止月份為準）。點比賽名稱看本屆確切日期。</p>
+<div class="bar">
+ <select id="g" aria-label="依年級篩選"><option value="">全部年級</option>${GS.map((g,i)=>`<option value="${i}">${g === '幼' ? '幼兒園' : g}</option>`).join('')}</select>
+</div>
+${months.map(m => { const it = items(m); return `<section class="mo"><b>${m}<small>月</small></b><div class="chs">${it.length ? it.map(chip).join('') : ''}<span class="none"${it.length ? ' hidden' : ''}>這個月比較少比賽報名</span></div></section>`; }).join('\n')}
+${noReg.length ? `<section class="mo"><b style="font-size:13px">其他</b><div class="chs">${noReg.map(chip).join('')}<span class="none" hidden>—</span></div></section>` : ''}
+<div class="notice pn"><b>資料最後更新：${ASOF.replace(/-/g,'/')}</b><br>月份依歷屆報名截止時間整理，每年可能前後差一兩個月；「其他」是報名方式以簡章為準的比賽；確切日期請點比賽名稱，或以當屆官方簡章為準。如有錯誤歡迎<a href="mailto:${mail}?subject=${encodeURIComponent('數競通回報：一覽表')}">來信回報</a>。</div>
+<a class="cta" href="../">回比賽列表，看報名資格與費用 →</a>
+</main>
+<script>(function(){var g=document.getElementById('g');function f(){var v=g.value===''?null:+g.value;document.querySelectorAll('.mo').forEach(function(mo){var n=0;mo.querySelectorAll('.ch').forEach(function(a){var lo=a.dataset.lo===''?null:+a.dataset.lo,hi=a.dataset.hi===''?null:+a.dataset.hi;var show=v===null||((lo===null||lo<=v)&&(hi===null||hi>=v));a.classList.toggle('hide',!show);if(show)n++});mo.querySelector('.none').hidden=n>0})}g.addEventListener('change',f)})();
 if(/github\\.io$/.test(location.hostname)){var s=document.createElement('script');s.async=true;s.src='https://gc.zgo.at/count.js';s.dataset.goatcounter='https://shujingtong.goatcounter.com/count';document.body.appendChild(s)}</script>
 </body>
 </html>

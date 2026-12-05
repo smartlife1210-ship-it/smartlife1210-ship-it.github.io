@@ -1,6 +1,0 @@
-<!doctype html><meta charset="utf-8"><title>傳送中</title>
-<body style="font-family:sans-serif;padding:30px">正在把影片傳到 Threads…
-<script>
-const f=new URLSearchParams(location.search).get('f')||'wf.mp4';
-fetch(f).then(r=>r.arrayBuffer()).then(b=>{window.opener.postMessage({tk:1,name:f,buf:b},'*',[b]);document.body.textContent='好了，這個視窗可以關掉';setTimeout(()=>window.close(),800)}).catch(e=>document.body.textContent='失敗：'+e);
-</script></body>

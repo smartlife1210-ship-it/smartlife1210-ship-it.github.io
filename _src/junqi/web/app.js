@@ -65,6 +65,69 @@
     return { html: `<div class="blk" style="width:${w}px;height:${h + t}px">${sh}<div class="lift">${top}${face}</div></div>`, W: w, H: h + t };
   }
 
+  // ---------- 音效（網頁即時合成，不用音檔；可關，記在手機裡） ----------
+  const SND = (() => {
+    let on = true; try { on = localStorage.getItem('jq-snd') !== '0'; } catch (e) {}
+    let ctx = null, out = null;
+    const ok = () => {
+      if (!on || window.__fast) return false;
+      try {
+        if (!ctx) { const AC = window.AudioContext || window.webkitAudioContext; if (!AC) return false; ctx = new AC(); out = ctx.createGain(); out.gain.value = 0.5; out.connect(ctx.destination); }
+        if (ctx.state === 'suspended') ctx.resume();
+        return true;
+      } catch (e) { return false; }
+    };
+    // 手機要在點擊時才能開聲音
+    const unlock = () => { if (on && (!ctx || ctx.state === 'suspended')) ok(); };
+    addEventListener('pointerdown', unlock, true); addEventListener('touchend', unlock, true);
+    const env = (g, t, a, d, v) => { g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(v, t + a); g.gain.exponentialRampToValueAtTime(0.0001, t + a + d); };
+    function tone(f, dur, o) {
+      o = o || {}; const t = ctx.currentTime + (o.at || 0);
+      const osc = ctx.createOscillator(), g = ctx.createGain(); osc.type = o.type || 'sine';
+      osc.frequency.setValueAtTime(f, t); if (o.to) osc.frequency.exponentialRampToValueAtTime(o.to, t + dur);
+      let node = osc;
+      if (o.lp) { const fl = ctx.createBiquadFilter(); fl.type = 'lowpass'; fl.frequency.value = o.lp; osc.connect(fl); node = fl; }
+      node.connect(g); g.connect(out); env(g, t, o.a || 0.005, dur, o.v || 0.3); osc.start(t); osc.stop(t + dur + 0.05);
+    }
+    let nb = null;
+    function noise(dur, o) {
+      o = o || {}; const t = ctx.currentTime + (o.at || 0);
+      if (!nb) { nb = ctx.createBuffer(1, ctx.sampleRate * 1.2, ctx.sampleRate); const d = nb.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1; }
+      const src = ctx.createBufferSource(); src.buffer = nb;
+      const fl = ctx.createBiquadFilter(); fl.type = o.ft || 'lowpass'; fl.frequency.setValueAtTime(o.f || 1000, t); if (o.fto) fl.frequency.exponentialRampToValueAtTime(o.fto, t + dur); fl.Q.value = o.q || 0.7;
+      const g = ctx.createGain(); src.connect(fl); fl.connect(g); g.connect(out); env(g, t, o.a || 0.004, dur, o.v || 0.3); src.start(t); src.stop(t + dur + 0.05);
+    }
+    const brass = (notes, step, v) => notes.forEach((f, i) => { tone(f, step * (i === notes.length - 1 ? 2.2 : 0.9), { type: 'sawtooth', lp: 1500, v: v || 0.16, a: 0.02, at: i * step }); tone(f / 2, step * 0.9, { type: 'triangle', v: 0.08, at: i * step }); });
+    const P = {
+      tap: () => { noise(0.04, { ft: 'bandpass', f: 2400, q: 1.5, v: 0.18 }); },
+      pick: () => { tone(520, 0.06, { type: 'triangle', v: 0.12 }); noise(0.03, { ft: 'highpass', f: 3000, v: 0.08 }); },
+      move: () => { tone(170, 0.09, { type: 'triangle', to: 120, v: 0.35 }); noise(0.05, { ft: 'bandpass', f: 900, q: 2, v: 0.22 }); },
+      swap: () => { P.move(); tone(200, 0.08, { type: 'triangle', to: 140, v: 0.3, at: 0.09 }); },
+      vs: () => { noise(0.35, { ft: 'bandpass', f: 400, fto: 2500, q: 1.2, v: 0.12, a: 0.15 }); },
+      hit: () => { tone(110, 0.28, { to: 45, v: 0.6 }); noise(0.18, { f: 1800, fto: 300, v: 0.35 }); tone(900, 0.12, { type: 'square', lp: 2500, to: 600, v: 0.05, at: 0.02 }); },
+      boom: () => { tone(70, 0.7, { to: 30, v: 0.7 }); noise(0.9, { f: 1600, fto: 80, v: 0.55, a: 0.01 }); },
+      dig: () => { [0, 0.16, 0.32].forEach((at) => noise(0.07, { ft: 'bandpass', f: 1400, q: 3, v: 0.3, at })); },
+      flagc: () => brass([392, 523, 659, 784], 0.13, 0.15),
+      win: () => { tone(660, 0.12, { type: 'triangle', v: 0.18 }); tone(990, 0.25, { type: 'triangle', v: 0.16, at: 0.1 }); },
+      lose: () => { tone(330, 0.3, { type: 'triangle', to: 160, v: 0.18 }); },
+      tie: () => { tone(260, 0.15, { type: 'triangle', v: 0.15 }); tone(260, 0.2, { type: 'triangle', to: 180, v: 0.13, at: 0.16 }); },
+      start: () => { brass([392, 523, 659], 0.12, 0.13); [0.5, 0.62].forEach((at) => noise(0.08, { f: 600, v: 0.3, at })); },
+      victory: () => { brass([523, 523, 659, 784, 1046], 0.14, 0.16); },
+      defeat: () => { brass([392, 330, 262, 196], 0.26, 0.12); },
+      draw: () => { brass([392, 392], 0.2, 0.1); },
+      unlock: () => { [784, 988, 1318].forEach((f, i) => tone(f, 0.35, { type: 'sine', v: 0.14, at: 0.12 * i })); },
+      bad: () => { tone(180, 0.12, { type: 'square', lp: 900, v: 0.08 }); },
+    };
+    return {
+      play: (k) => { if (!ok() || !P[k]) return; try { P[k](); } catch (e) {} },
+      get on() { return on; },
+      toggle() { on = !on; try { localStorage.setItem('jq-snd', on ? '1' : '0'); } catch (e) {} if (on) { ok(); P.tap(); } return on; },
+    };
+  })();
+  const SPK = (on) => `<svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9h4l5-4v14l-5-4H4z" fill="currentColor"/>${on ? '<path d="M16 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>' : '<path d="M16 9l6 6M22 9l-6 6" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>'}</svg>`;
+  const sndBtn = () => `<button class="sndb" id="snd" aria-label="${SND.on ? '音效開著，點一下關掉' : '音效關著，點一下打開'}">${SPK(SND.on)}</button>`;
+  function bindSnd() { const b = $('#snd'); if (!b) return; b.onclick = (e) => { e.stopPropagation(); const v = SND.toggle(); b.innerHTML = SPK(v); b.setAttribute('aria-label', v ? '音效開著，點一下關掉' : '音效關著，點一下打開'); b.classList.toggle('off', !v); toast(v ? '音效開了' : '音效關了', 1200); }; b.classList.toggle('off', !SND.on); }
+
   // ---------- 狀態 ----------
   const S = { g: null, brain: null, stage: 1, mode: 'stage', free: 'normal', reveal: true, rail: 'std', phase: 'start', sel: null, moves: [], marks: {}, busy: false, layout: null, swapSel: null, sc: 1, last: null, stats: null };
   // 闖關：[肩章, 名字, 一句話]；第 n 關用 engine 的 LEVELS['s' + n]
@@ -155,6 +218,7 @@
     $('#app').innerHTML = `
     <div class="start">
       <div class="grid"></div>
+${sndBtn()}<div class="toast" id="toast"></div>
       <div class="logo">軍棋小兵團</div>
       <div class="sub dec">佈陣・交鋒・奪旗</div>
       <div class="trio">${faceSvg('軍長', 0, 84)}${faceSvg('司令', 0, 120)}${faceSvg('軍旗', 0, 84)}</div>
@@ -175,6 +239,7 @@
     $('#net').onclick = () => lobby();
     $('#rules1').onclick = showRules;
     $('#rec1').onclick = showRecord;
+    bindSnd();
   }
 
   // ---------- 跟電腦對戰：選關卡 ----------
@@ -185,6 +250,7 @@
     $('#app').innerHTML = `
     <div class="start">
       <div class="grid"></div>
+${sndBtn()}<div class="toast" id="toast"></div>
       <div class="logo">跟電腦對戰</div>
       <div class="sub">${S.mode === 'free' ? '想跟哪種強度的電腦下，直接選' : `打贏一關，解鎖下一關・已解鎖 ${unlock} / ${NST} 關`}</div>
       <div class="panel stp">
@@ -208,7 +274,7 @@
       if (b.classList.contains('lock')) { $('#smsg').textContent = `先打贏第 ${unlock} 關，才能挑戰下一關`; return; }
       S.mode = 'stage'; S.stage = +b.dataset.n; setupGame(); };
     if ($('#fl')) $('#fl').onclick = (e) => { const b = e.target.closest('button'); if (!b) return; S.mode = 'free'; S.free = b.dataset.k; setupGame(); };
-    $('#back').onclick = startScreen;
+    $('#back').onclick = startScreen; bindSnd();
     const cur = document.querySelector('.stl .cur'); if (cur && cur.getBoundingClientRect().bottom > innerHeight) cur.scrollIntoView({ block: 'center' });
   }
 
@@ -219,7 +285,7 @@
       <div class="bg">${A.board}</div><div id="layer"></div>
     </div></div></div>
     <div class="hud top"><div class="av b">${faceSvg(ak, 1, 46)}</div><div class="nm"><b>${an}</b><span class="tag">${S.online ? '連線對手' : otag}</span><div class="sub2" id="aist">準備中</div></div><div class="cnt" id="aicnt"></div></div>
-    <div class="zoom"><button id="zin" aria-label="放大">＋</button><button id="zout" aria-label="縮小">－</button><button id="zfit" aria-label="看整張棋盤" class="sm">全部</button><button id="zme" aria-label="回到我方" class="sm">我方</button></div>
+    <div class="zoom"><button id="zin" aria-label="放大">＋</button><button id="zout" aria-label="縮小">－</button><button id="zfit" aria-label="看整張棋盤" class="sm">全部</button><button id="zme" aria-label="回到我方" class="sm">我方</button>${sndBtn()}</div>
     <div class="toast" id="toast"></div>
     <div class="hud bot"><div class="row1"><div class="av r">${faceSvg('連長', 0, 46)}</div><div class="nm"><b>${S.online ? esc(S.online.nick) : '你'}</b><div class="sub2" id="mest"></div></div><div class="turn" id="turn"></div></div>
       <div class="row2" id="ctl"></div></div>
@@ -227,7 +293,7 @@
     $('#zin').onclick = () => zoom(S.sc * 1.2); $('#zout').onclick = () => zoom(S.sc / 1.2);
     $('#zfit').onclick = () => { const vp = $('#vp'); zoom(Math.max(.5, (vp.clientHeight - 20) / HC), true); vp.scrollTop = 0; };
     $('#zme').onclick = () => { zoom(fitW()); scrollMe(); };
-    pinch($('#vp'));
+    pinch($('#vp')); bindSnd();
     $('#layer').onclick = onBoardClick;
   }
   // 底部面板擋住的高度；棋盤最下面一排（我方後排）的位置
@@ -278,7 +344,7 @@
   function setupClick(n) {
     const p = J.pieceAt(S.g, n); if (!p || p.side !== 0) return;
     const hint = () => { const m = $('#mest'); if (m) m.textContent = S.swapSel === null ? '點兩顆自己的棋子可以交換' : '亮起來的棋子可以跟它交換'; };
-    if (S.swapSel === null) { S.swapSel = n; hint(); render(); return; }
+    if (S.swapSel === null) { S.swapSel = n; SND.play('pick'); hint(); render(); return; }
     if (S.swapSel === n) { S.swapSel = null; hint(); render(); return; }
     const a = J.pieceAt(S.g, S.swapSel), b = p;
     if (!J.canPlace(0, n, a.kind) || !J.canPlace(0, S.swapSel, b.kind)) {
@@ -287,7 +353,7 @@
       S.swapSel = n; render(); return;
     }
     if (a.kind === b.kind) { S.swapSel = null; hint(); render(); return; }
-    const na = a.at, nb = b.at; a.at = nb; b.at = na; S.g.board[nb] = a.id; S.g.board[na] = b.id; S.swapSel = null; hint(); render();
+    SND.play('swap'); const na = a.at, nb = b.at; a.at = nb; b.at = na; S.g.board[nb] = a.id; S.g.board[na] = b.id; S.swapSel = null; hint(); render();
   }
   function beginBattle() {
     const L = {}; for (const p of S.g.pieces) if (p.side === 0) L[p.at] = p.kind;
@@ -296,6 +362,7 @@
     $('#ctl').innerHTML = `<button id="rul">規則</button><button id="fal">陣亡</button><button id="quit">認輸</button>`;
     $('#rul').onclick = showRules; $('#fal').onclick = showFallen;
     $('#quit').onclick = () => { if (S.busy) return; S.g.over = { winner: 1, why: 'quit' }; if (S.online) netPresence({ q: 1 }); endGame(); };
+    SND.play('start');
     toast(S.g.turn === 0 ? '猜拳結果：你先走！' : S.online ? '猜拳結果：對手先走' : '猜拳結果：電腦先走', 2000);
     render();
     if (S.online) { netPump(); return; }
@@ -383,8 +450,8 @@
     if (p && p.side === 0) {
       if (S.sel === n) { S.sel = null; S.moves = []; render(); return; }
       const mv = J.movesFrom(S.g, n);
-      if (!mv.length) { toast(p.kind === '地雷' || p.kind === '軍旗' ? p.kind + '不能移動' : J.HQ.has(n) ? '大本營裡的棋子不能再動' : '這顆現在沒地方走'); S.sel = null; S.moves = []; render(); return; }
-      S.sel = n; S.moves = mv; render(); return;
+      if (!mv.length) { SND.play('bad'); toast(p.kind === '地雷' || p.kind === '軍旗' ? p.kind + '不能移動' : J.HQ.has(n) ? '大本營裡的棋子不能再動' : '這顆現在沒地方走'); S.sel = null; S.moves = []; render(); return; }
+      S.sel = n; S.moves = mv; SND.play('pick'); render(); return;
     }
     if (p && p.side === 1) {
       const m = S.moves.find((x) => x.to === n); if (m) return humanMove(m);
@@ -430,7 +497,7 @@
     const ev = J.play(g, m);
     if (S.brain) J.observe(S.brain, g, ev);
     S.last = { from: m.from, to: m.to };
-    if (!m.attack) { render(); await wait(80); return; }
+    if (!m.attack) { SND.play('move'); render(); await wait(80); return; }
     // 先把攻擊的棋子滑到對方旁邊
     render();
     await clashAnim(ev, a, d, before);
@@ -476,7 +543,7 @@
     const step = async (ms) => { if (!skip) await wait(ms); };
     const enName = (k) => (k === '司令' ? '總司令' : k);
     await step(60); C.classList.add('in');
-    await step(520); C.classList.add('vson');
+    await step(520); C.classList.add('vson'); if (!skip) SND.play('vs');
     await step(520);
     if (showEn) {
       C.querySelector('.fR .f0').innerHTML = fig(en.kind, 1, 'fight', W);
@@ -485,6 +552,7 @@
     }
     C.classList.add('go');
     await step(260);
+    SND.play(bombIn || mineHit ? 'boom' : dig ? 'dig' : (en.kind === '軍旗' || my.kind === '軍旗') ? 'flagc' : 'hit');
     if (bombIn) { C.classList.add('boomon'); C.querySelector('.word').textContent = '轟！'; }
     else if (dig) { C.classList.add('cloudon'); C.querySelector('.word').textContent = '挖！挖！'; }
     else if (mineHit) { C.classList.add('boomon'); C.querySelector('.word').textContent = '踩到地雷！'; }
@@ -499,6 +567,7 @@
     else if (myWin) { L.innerHTML = fig(my.kind, 0, 'win', W); R.innerHTML = enPose(true); C.classList.add('lwin'); }
     else { L.innerHTML = fig(my.kind, 0, 'ko', W); R.innerHTML = enPose(false); C.classList.add('rwin'); }
     C.classList.add('done');
+    if (res !== 'flag') setTimeout(() => SND.play(tie ? 'tie' : myWin ? 'win' : 'lose'), skip ? 0 : 120);
     const myN = enName(my.kind);
     let msg, sub = '';
     if (res === 'flag') msg = a.side === 0 ? '奪下敵方軍旗！' : '你的軍旗被拿走了…';
@@ -534,6 +603,8 @@
     // 結束後把電腦的棋子全部翻開
     for (const p of g.pieces) if (p.side === 1) p.known = true;
     render();
+    SND.play(w === 0 ? 'victory' : w === 1 ? 'defeat' : 'draw');
+    if (rec && (rec.unlocked || rec.cleared)) setTimeout(() => SND.play('unlock'), 1100 * FAST());
     setTimeout(() => {
       const ov = $('#ov');
       ov.innerHTML = `<div class="end ${w === 0 ? 'win' : w === 1 ? 'lose' : ''}"><div class="et">${title}</div><div class="ew">${why}</div>
@@ -565,6 +636,7 @@
     $('#app').innerHTML = `
     <div class="start">
       <div class="grid"></div>
+${sndBtn()}<div class="toast" id="toast"></div>
       <div class="logo">連線對戰</div>
       <div class="sub">跟朋友各用一支手機，在同一個房間下棋</div>
       <div class="panel">
@@ -581,7 +653,7 @@
     $('#nick').value = NICK;
     try { const r = new URLSearchParams(location.search).get('r'); if (r && /^[A-Z0-9]{6}$/i.test(r)) $('#code').value = r.toUpperCase(); } catch (e) {}
     if (msg) $('#lmsg').textContent = msg;
-    $('#back').onclick = startScreen;
+    $('#back').onclick = startScreen; bindSnd();
     const nickOk = () => { NICK = $('#nick').value.trim().slice(0, 10) || '玩家'; try { localStorage.setItem('jq-nick', NICK); } catch (e) {} return NICK; };
     $('#mk').onclick = () => { nickOk(); let c = ''; for (let i = 0; i < 6; i++) c += 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'[Math.floor(Math.random() * 32)]; netStart('host', c); };
     $('#jn').onclick = () => { nickOk(); const c = $('#code').value.trim().toUpperCase(); if (!/^[A-Z0-9]{6}$/.test(c)) { $('#lmsg').textContent = '房間代碼是 6 碼英文或數字'; return; } netStart('guest', c); };
@@ -707,6 +779,6 @@
   fitApp(); addEventListener('resize', fitApp);
 
   // 測試用
-  window.__jq = { S, J, render, showFallen, stageScreen, startScreen, humanMove: (m) => humanMove(m), setupGame, beginBattle, lobby, endGame, showRecord };
+  window.__jq = { S, J, render, showFallen, stageScreen, startScreen, humanMove: (m) => humanMove(m), setupGame, beginBattle, lobby, endGame, showRecord, SND };
   try { if (window.JQ_SITE && new URLSearchParams(location.search).get('r')) lobby(); else startScreen(); } catch (e) { startScreen(); }
 })();

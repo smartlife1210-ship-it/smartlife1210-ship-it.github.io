@@ -216,6 +216,9 @@ html,body{background:#14170F}
 .clash.done.rwin .fL .f0,.clash.done.tie .fL .f0,.clash.done.lwin .fR .f0,.clash.done.tie .fR .f0{transform:rotate(-14deg) translateY(20px)}
 .lnk{font-size:13px;word-break:break-all;background:#FBF6E8;border:1px solid #C9B78A;border-radius:8px;padding:8px 10px;color:#4A402A;user-select:all;margin-bottom:4px}
 .row .big.go{flex:1;width:auto}
+.pc.swok .blk::before{content:'';position:absolute;left:-22%;right:-22%;bottom:-16%;height:42%;border-radius:50%;background:radial-gradient(rgba(120,220,110,.95),rgba(80,190,70,0) 70%);animation:pulse 1.3s infinite}
+.pc.swok .fc{box-shadow:inset 0 0 0 2px #5FC24F!important}
+.pc.swno .lift{filter:grayscale(.85) brightness(.62)}
 </style>
 </head>
 <body>
@@ -876,15 +879,17 @@ html,body{background:#14170F}
   }
   function setupClick(n) {
     const p = J.pieceAt(S.g, n); if (!p || p.side !== 0) return;
-    if (S.swapSel === null) { S.swapSel = n; render(); return; }
-    if (S.swapSel === n) { S.swapSel = null; render(); return; }
+    const hint = () => { const m = $('#mest'); if (m) m.textContent = S.swapSel === null ? '點兩顆自己的棋子可以交換' : '亮起來的棋子可以跟它交換'; };
+    if (S.swapSel === null) { S.swapSel = n; hint(); render(); return; }
+    if (S.swapSel === n) { S.swapSel = null; hint(); render(); return; }
     const a = J.pieceAt(S.g, S.swapSel), b = p;
     if (!J.canPlace(0, n, a.kind) || !J.canPlace(0, S.swapSel, b.kind)) {
       const k = !J.canPlace(0, n, a.kind) ? a.kind : b.kind;
       toast(k === '軍旗' ? '軍旗一定要放在大本營' : k === '地雷' ? '地雷只能放在最後兩排' : '炸彈不能放在第一排');
       S.swapSel = n; render(); return;
     }
-    const na = a.at, nb = b.at; a.at = nb; b.at = na; S.g.board[nb] = a.id; S.g.board[na] = b.id; S.swapSel = null; render();
+    if (a.kind === b.kind) { S.swapSel = null; hint(); render(); return; }
+    const na = a.at, nb = b.at; a.at = nb; b.at = na; S.g.board[nb] = a.id; S.g.board[na] = b.id; S.swapSel = null; hint(); render();
   }
   function beginBattle() {
     const L = {}; for (const p of S.g.pieces) if (p.side === 0) L[p.at] = p.kind;
@@ -911,7 +916,12 @@ html,body{background:#14170F}
       const sel = (S.sel === p.at || S.swapSel === p.at);
       const mark = '';
       const flagLit = p.side === 1 && p.known && p.kind === '軍旗' ? ' flaglit' : '';
-      items.push({ y, html: `<div class="pc${sel ? ' sel' : ''}${flagLit}" data-n="${p.at}" data-id="${p.id}" style="left:${(x - W / 2).toFixed(1)}px;top:${(y - H + 6 * s).toFixed(1)}px;z-index:${Math.round(y)}">${html}${mark}</div>` });
+      let sw = '';
+      if (S.phase === 'setup' && S.swapSel !== null && p.side === 0 && p.at !== S.swapSel) {
+        const a = J.pieceAt(g, S.swapSel);
+        sw = a && a.kind !== p.kind && J.canPlace(0, p.at, a.kind) && J.canPlace(0, a.at, p.kind) ? ' swok' : ' swno';
+      }
+      items.push({ y, html: `<div class="pc${sel ? ' sel' : ''}${flagLit}${sw}" data-n="${p.at}" data-id="${p.id}" style="left:${(x - W / 2).toFixed(1)}px;top:${(y - H + 6 * s).toFixed(1)}px;z-index:${Math.round(y)}">${html}${mark}</div>` });
     }
     let marks = '';
     if (S.last) for (const [n, cls] of [[S.last.from, 'lf'], [S.last.to, 'lt']]) { const [x, y, s] = nodePos(n); marks += `<div class="${cls}" style="left:${x - 26 * s}px;top:${y - 15 * s}px;width:${52 * s}px;height:${30 * s}px"></div>`; }

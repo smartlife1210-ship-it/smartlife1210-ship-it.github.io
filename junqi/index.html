@@ -1161,9 +1161,9 @@ html,body{background:#14170F}
     S.online = { room, r, code, role, nick: NICK, oppPeer: null, oppNick: '', rv: S.reveal, rl: S.rail, fH: Math.random() < 0.5 ? 0 : 1, myL: null, oppL: null, myM: '', oppApplied: 0, oppM: '', pumping: false, started: false };
     const base = { v: 1, role, nick: NICK, L: '', M: '', q: 0, done: 0 };
     if (role === 'host') Object.assign(base, { rv: S.reveal ? 1 : 0, rl: S.rail, fH: S.online.fH });
+    waitScreen();
     S.online.unsub = r.onPeers(onPeers, () => {});
     await netPresence(base);
-    waitScreen();
   }
   function netPresence(p) { const o = S.online; if (!o || !o.r) return Promise.resolve(); return o.r.presence(p).catch(() => {}); }
   function netLeave() { const o = S.online; if (!o) return; try { o.unsub && o.unsub(); } catch (e) {} try { o.r && o.r.leave(); } catch (e) {} S.online = null; }

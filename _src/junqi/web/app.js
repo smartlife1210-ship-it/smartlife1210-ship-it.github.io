@@ -57,8 +57,8 @@
     } else {
       const lab = kind === '司令' ? '司令' : kind;
       face = `<div class="fc" style="height:${h}px;border-radius:${7 * s}px;background:linear-gradient(#F6EEDA,#E3D3AC);box-shadow:inset 0 0 0 ${1.5 * s}px ${BRASS_D},inset 0 0 0 ${3.5 * s}px #F6EEDA,inset 0 0 0 ${4.5 * s}px ${c}">
-        <div style="position:absolute;left:50%;top:${3 * s}px;transform:translateX(-50%)">${faceSvg(kind, side, 30 * s)}</div>
-        <div class="lb" style="bottom:${4 * s}px;font-size:${16 * s}px;color:${c}">${lab}</div></div>`;
+        <div style="position:absolute;left:50%;top:${3 * s}px;transform:translateX(-50%)">${faceSvg(kind, side, 25 * s)}</div>
+        <div class="lb" style="bottom:${8.5 * s}px;font-size:${17 * s}px;color:${d}">${lab}</div></div>`;
     }
     const top = `<div class="tp" style="left:${1 * s}px;right:${1 * s}px;bottom:${h - 4 * s}px;height:${t + 4 * s}px;border-radius:${7 * s}px ${7 * s}px 0 0;background:linear-gradient(#D8C08A,${BRASS_D})"></div>`;
     const sh = `<div class="sh" style="left:${-3 * s}px;right:${-3 * s}px;bottom:${-5 * s}px;height:${10 * s}px;filter:blur(${2.5 * s}px)"></div>`;
@@ -66,10 +66,90 @@
   }
 
   // ---------- 狀態 ----------
-  const S = { g: null, brain: null, level: 'normal', reveal: true, rail: 'std', phase: 'start', sel: null, moves: [], marks: {}, busy: false, layout: null, swapSel: null, sc: 1, last: null, stats: null };
-  const AI_NAME = { easy: ['工兵', '菜鳥小兵', '簡單'], normal: ['營長', '營長阿杰', '普通'], hard: ['司令', '鐵血司令', '困難'] };
+  const S = { g: null, brain: null, stage: 1, mode: 'stage', free: 'normal', reveal: true, rail: 'std', phase: 'start', sel: null, moves: [], marks: {}, busy: false, layout: null, swapSel: null, sc: 1, last: null, stats: null };
+  // 闖關：[肩章, 名字, 一句話]；第 n 關用 engine 的 LEVELS['s' + n]
+  const STAGES = [
+    ['排長', '菜鳥排長', '剛下部隊，常常走錯路'],
+    ['連長', '連長小胖', '衝很快，但不太看路'],
+    ['營長', '營長阿杰', '開始會躲大棋了'],
+    ['團長', '團長老王', '很少送頭，穩穩推進'],
+    ['旅長', '旅長鐵頭', '算得準，會找你的弱點'],
+    ['師長', '師長鷹眼', '幾乎不失誤'],
+    ['軍長', '軍長老狐狸', '會先想你下一步怎麼打'],
+    ['司令', '鐵血司令', '最後一關，想得最多'],
+  ];
+  const NST = STAGES.length;
+  // 自由對弈：選強度，不用解鎖；[key, 強度, 肩章, 名字, 一句話, engine 等級]
+  const FREE = [
+    ['easy', '簡單', '連長', '連長小胖', '適合剛學會規則', 's2'],
+    ['normal', '普通', '旅長', '旅長鐵頭', '有來有往，要動點腦', 's5'],
+    ['hard', '困難', '司令', '鐵血司令', '電腦最強的實力', 's8'],
+  ];
+  const freeOf = (k) => FREE.find((f) => f[0] === k) || FREE[1];
+  // 目前這局的電腦對手：[肩章, 名字, 標籤, engine 等級, 戰績欄位]
+  const opp = () => S.mode === 'free' ? (([k, lv, ic, nm, , e]) => [ic, nm, '自由對弈・' + lv, e, 'f_' + k])(freeOf(S.free))
+    : [STAGES[S.stage - 1][0], STAGES[S.stage - 1][1], `闖關・第 ${S.stage} 關`, 's' + S.stage, 's' + S.stage];
+  const stName = (n) => STAGES[n - 1][1];
+
+  // ---------- 戰績（只存在這支手機） ----------
+  const REC_KEY = 'jq-rec';
+  const REC_MODES = STAGES.map((st, i) => ['s' + (i + 1), `第 ${i + 1} 關・${st[1]}`]).concat(FREE.map((f) => ['f_' + f[0], `自由對弈・${f[1]}`]), [['net', '連線對戰']]);
+  function recBlank() { const r = { v: 2, net: [0, 0, 0], streak: 0, best: 0, kill: 0, unlock: 1 }; for (const [k] of REC_MODES) r[k] = [0, 0, 0]; return r; }
+  function recLoad() {
+    const r = recBlank();
+    const num = (x) => Math.max(0, x | 0), arr = (a) => [0, 1, 2].map((i) => num(a[i]));
+    try { const o = JSON.parse(localStorage.getItem(REC_KEY) || 'null'); if (o && (o.v === 1 || o.v === 2)) {
+      for (const [k] of REC_MODES) if (Array.isArray(o[k])) r[k] = arr(o[k]);
+      for (const k of ['streak', 'best', 'kill']) r[k] = num(o[k]);
+      if (o.v === 1) {
+        for (const k of ['easy', 'normal', 'hard']) if (Array.isArray(o[k])) r['f_' + k] = arr(o[k]); // 舊版三種難度 → 自由對弈
+      } else r.unlock = num(o.unlock);
+      r.unlock = Math.min(NST, Math.max(1, r.unlock));
+    } } catch (e) {}
+    return r;
+  }
+  function recSave(r) { try { localStorage.setItem(REC_KEY, JSON.stringify(r)); } catch (e) {} }
+  const recSum = (r) => REC_MODES.reduce((a, [k]) => [a[0] + r[k][0], a[1] + r[k][1], a[2] + r[k][2]], [0, 0, 0]);
+  const recTxt = (x) => `${x[0]} 勝 ${x[1]} 敗${x[2] ? ' ' + x[2] + ' 和' : ''}`;
+  // 一局結束記一次；連線時步驟對不上（這局作廢）不記
+  function recGame() {
+    const g = S.g; if (!g || !g.over) return null;
+    if (g.recorded) return g.recRes || null; // 結束畫面重畫時沿用同一筆，不重複記
+    g.recorded = true;
+    if (S.online && g.over.why === 'stuck') return null;
+    const r = recLoad(), mode = S.online ? 'net' : opp()[4], w = g.over.winner;
+    const i = w === 0 ? 0 : w === 1 ? 1 : 2;
+    r[mode][i]++;
+    let unlocked = 0, cleared = false;
+    if (!S.online && S.mode !== 'free' && i === 0) {
+      if (S.stage === r.unlock && S.stage < NST) { r.unlock = S.stage + 1; unlocked = r.unlock; }
+      if (S.stage === NST && r[mode][0] === 1) cleared = true;
+    }
+    if (i === 0) { r.streak++; r.best = Math.max(r.best, r.streak); } else if (i === 1) r.streak = 0;
+    r.kill += (S.stats && S.stats.kill) || 0;
+    recSave(r);
+    return (g.recRes = { r, mode, unlocked, cleared });
+  }
+  function showRecord() {
+    let ov = $('#ov'); if (!ov) { ov = document.createElement('div'); ov.className = 'ov'; ov.id = 'ov'; $('#app').appendChild(ov); }
+    const r = recLoad(), t = recSum(r), n = t[0] + t[1] + t[2];
+    const pct = (x) => { const m = x[0] + x[1] + x[2]; return m ? Math.round(x[0] * 100 / m) + '%' : '—'; };
+    const row = (lab, x, cls) => `<tr class="${cls || ''}"><th>${lab.replace('・', '<br><small>') + (lab.includes('・') ? '</small>' : '')}</th><td>${x[0]}</td><td>${x[1]}</td><td>${x[2]}</td><td>${pct(x)}</td></tr>`;
+    ov.innerHTML = `<div class="rules rec"><div class="rh">我的戰績</div><div class="rbody">
+      ${n ? `<div class="rk"><div><b>${n}</b>總場數</div><div><b>${r.streak}</b>目前連勝</div><div><b>${r.best}</b>最佳連勝</div><div><b>${r.kill}</b>累計吃子</div></div>` : '<p class="rn">還沒有紀錄，下完一局就會開始記。</p>'}
+      <table class="rt"><tr><th></th><td>勝</td><td>敗</td><td>和</td><td>勝率</td></tr>
+      ${REC_MODES.filter(([k]) => k[0] !== 's' || +k.slice(1) <= r.unlock).map(([k, lab]) => row(lab, r[k])).join('')}${row('合計', t, 'sum')}</table>
+      <p class="rnote">闖關進度：已解鎖到第 ${r.unlock} 關（共 ${NST} 關）。</p>
+      <p class="rnote">戰績和闖關進度只存在這支手機的瀏覽器裡，換手機或清除瀏覽紀錄就會不見。中途認輸算輸。清除戰績會從第 1 關重新開始。</p>
+      </div><div class="rbtn">${n ? '<button id="rclr">清除戰績</button>' : ''}<button class="go" id="rclose">知道了</button></div></div>`;
+    ov.classList.add('on', 'dim');
+    const close = () => { ov.classList.remove('on', 'dim'); ov.innerHTML = ''; if (S.phase === 'start') startScreen(); };
+    $('#rclose').onclick = close;
+    const c = $('#rclr'); if (c) c.onclick = () => { if (!c.dataset.ok) { c.dataset.ok = 1; c.textContent = '再按一次確定清除'; c.classList.add('warn'); return; } recSave(recBlank()); S.stage = 1; showRecord(); };
+  }
 
   // ---------- 畫面骨架 ----------
+  const LOCK = '<svg width="30" height="30" viewBox="0 0 30 30"><rect x="7" y="13" width="16" height="12" rx="2" fill="#9C8A5E"/><path d="M10 13 V10 a5 5 0 0 1 10 0 V13" fill="none" stroke="#9C8A5E" stroke-width="3"/><circle cx="15" cy="19" r="2" fill="#E9DDBF"/></svg>';
   function startScreen() {
     S.phase = 'start';
     $('#app').innerHTML = `
@@ -79,33 +159,66 @@
       <div class="sub dec">佈陣・交鋒・奪旗</div>
       <div class="trio">${faceSvg('軍長', 0, 84)}${faceSvg('司令', 0, 120)}${faceSvg('軍旗', 0, 84)}</div>
       <div class="panel">
-        <div class="lab">跟電腦對戰・難度</div>
-        <div class="seg" id="lv">${['easy', 'normal', 'hard'].map((l) => `<button data-l="${l}" class="${S.level === l ? 'on' : ''}">${AI_NAME[l][2]}</button>`).join('')}</div>
         <div class="lab">碰撞之後</div>
-        <div class="seg" id="rv"><button data-r="1" class="${S.reveal ? 'on' : ''}">贏的翻開</button><button data-r="0" class="${!S.reveal ? 'on' : ''}">都不翻開（裁判模式）</button></div>
+        <div class="seg" id="rv"><button data-r="1" class="${S.reveal ? 'on' : ''}">贏的翻開</button><button data-r="0" class="${!S.reveal ? 'on' : ''}">裁判模式（不翻開）</button></div>
         <div class="lab">鐵路怎麼走</div>
-        <div class="seg" id="rl"><button data-k="std" class="${S.rail === 'std' ? 'on' : ''}">不限步數（常見）</button><button data-k="three" class="${S.rail === 'three' ? 'on' : ''}">最多三步（說明書）</button></div>
+        <div class="seg" id="rl"><button data-k="std" class="${S.rail === 'std' ? 'on' : ''}">不限步數（常見）</button><button data-k="three" class="${S.rail === 'three' ? 'on' : ''}">最多三步</button></div>
         <button class="big go" id="go">跟電腦對戰</button>
         <button class="big net" id="net">跟朋友連線對戰</button>
-        <button class="txt" id="rules1">看規則</button>
+        <div class="txt2"><button class="txt" id="rules1">看規則</button><button class="txt" id="rec1">戰績${(() => { const t = recSum(recLoad()); return t[0] + t[1] + t[2] ? '・' + recTxt(t) : ''; })()}</button></div>
       </div>
       <div class="foot">試玩版・思潮行者工作室</div>
     </div>`;
-    $('#lv').onclick = (e) => { const b = e.target.closest('button'); if (!b) return; S.level = b.dataset.l; startScreen(); };
     $('#rv').onclick = (e) => { const b = e.target.closest('button'); if (!b) return; S.reveal = b.dataset.r === '1'; startScreen(); };
     $('#rl').onclick = (e) => { const b = e.target.closest('button'); if (!b) return; S.rail = b.dataset.k; startScreen(); };
-    $('#go').onclick = () => { S.online = null; setupGame(); };
+    $('#go').onclick = stageScreen;
     $('#net').onclick = () => lobby();
     $('#rules1').onclick = showRules;
+    $('#rec1').onclick = showRecord;
+  }
+
+  // ---------- 跟電腦對戰：選關卡 ----------
+  function stageScreen() {
+    S.phase = 'stage'; S.online = null;
+    const r = recLoad(), unlock = r.unlock;
+    if (!S.stage || S.stage > unlock) S.stage = unlock;
+    $('#app').innerHTML = `
+    <div class="start">
+      <div class="grid"></div>
+      <div class="logo">跟電腦對戰</div>
+      <div class="sub">${S.mode === 'free' ? '想跟哪種強度的電腦下，直接選' : `打贏一關，解鎖下一關・已解鎖 ${unlock} / ${NST} 關`}</div>
+      <div class="panel stp">
+        <div class="seg mtab" id="mtab"><button data-m="stage" class="${S.mode !== 'free' ? 'on' : ''}">闖關</button><button data-m="free" class="${S.mode === 'free' ? 'on' : ''}">自由對弈</button></div>
+        ${S.mode === 'free' ? `<div class="stl" id="fl">${FREE.map(([k, lv, ic, nm, ds]) => { const x = r['f_' + k];
+          return `<button data-k="${k}" class="${S.free === k ? 'cur' : ''}"><span class="ic">${faceSvg(ic, 1, 40)}</span>
+            <span class="tx"><small>${lv}</small><b>${nm}</b><em>${ds}</em></span>
+            <span class="tg2">${x[0] + x[1] + x[2] ? `<u>${recTxt(x)}</u>` : ''}</span></button>`; }).join('')}</div>` : `
+        <div class="stl" id="lv">${STAGES.map((st, i) => { const n = i + 1, lock = n > unlock, x = r['s' + n], won = x[0] > 0;
+          return `<button data-n="${n}" class="${lock ? 'lock' : ''}${n === unlock ? ' cur' : ''}" aria-label="第 ${n} 關${lock ? '（未解鎖）' : ''}">
+            <span class="ic">${lock ? LOCK : faceSvg(st[0], 1, 40)}</span>
+            <span class="tx"><small>第 ${n} 關</small><b>${lock ? '？？？' : st[1]}</b><em>${lock ? `打贏第 ${n - 1} 關解鎖` : st[2]}</em></span>
+            <span class="tg2">${lock ? '' : won ? `<i class="ok">已過關</i><u>${x[0]} 勝 ${x[1]} 敗</u>` : n === unlock ? '<i class="now">挑戰</i>' : ''}</span></button>`; }).join('')}</div>`}
+        <div class="msg" id="smsg"></div>
+        <button class="txt" id="back">回首頁</button>
+      </div>
+      <div class="foot">規則：${S.reveal ? '贏的翻開' : '裁判模式'}・${S.rail === 'std' ? '鐵路不限步數' : '鐵路最多三步'}（在首頁改）</div>
+    </div>`;
+    $('#mtab').onclick = (e) => { const b = e.target.closest('button'); if (!b) return; S.mode = b.dataset.m; stageScreen(); };
+    if ($('#lv')) $('#lv').onclick = (e) => { const b = e.target.closest('button'); if (!b) return;
+      if (b.classList.contains('lock')) { $('#smsg').textContent = `先打贏第 ${unlock} 關，才能挑戰下一關`; return; }
+      S.mode = 'stage'; S.stage = +b.dataset.n; setupGame(); };
+    if ($('#fl')) $('#fl').onclick = (e) => { const b = e.target.closest('button'); if (!b) return; S.mode = 'free'; S.free = b.dataset.k; setupGame(); };
+    $('#back').onclick = startScreen;
+    const cur = document.querySelector('.stl .cur'); if (cur && cur.getBoundingClientRect().bottom > innerHeight) cur.scrollIntoView({ block: 'center' });
   }
 
   function gameShell() {
-    const [ak, an0] = AI_NAME[S.level]; const an = S.online ? esc(S.online.oppNick || '朋友') : an0;
+    const [ak, an0, otag] = opp(); const an = S.online ? esc(S.online.oppNick || '朋友') : an0;
     $('#app').innerHTML = `
     <div class="vp" id="vp"><div class="sizer" id="sizer"><div class="content" id="content">
       <div class="bg">${A.board}</div><div id="layer"></div>
     </div></div></div>
-    <div class="hud top"><div class="av b">${faceSvg(ak, 1, 46)}</div><div class="nm"><b>${an}</b><span class="tag">${S.online ? '連線對手' : '電腦・' + AI_NAME[S.level][2]}</span><div class="sub2" id="aist">準備中</div></div><div class="cnt" id="aicnt"></div></div>
+    <div class="hud top"><div class="av b">${faceSvg(ak, 1, 46)}</div><div class="nm"><b>${an}</b><span class="tag">${S.online ? '連線對手' : otag}</span><div class="sub2" id="aist">準備中</div></div><div class="cnt" id="aicnt"></div></div>
     <div class="zoom"><button id="zin" aria-label="放大">＋</button><button id="zout" aria-label="縮小">－</button><button id="zfit" aria-label="看整張棋盤" class="sm">全部</button><button id="zme" aria-label="回到我方" class="sm">我方</button></div>
     <div class="toast" id="toast"></div>
     <div class="hud bot"><div class="row1"><div class="av r">${faceSvg('連長', 0, 46)}</div><div class="nm"><b>${S.online ? esc(S.online.nick) : '你'}</b><div class="sub2" id="mest"></div></div><div class="turn" id="turn"></div></div>
@@ -149,7 +262,8 @@
     gameShell(); zoom(fitW(), true); render(); setTimeout(scrollMe, 0);
     $('#aist').textContent = S.online ? (S.online.oppL ? '對手排好了' : '對手佈陣中…') : '對手已經排好了';
     $('#mest').textContent = '點兩顆自己的棋子可以交換';
-    $('#ctl').innerHTML = `<button id="rnd">換一個陣型</button><button id="rul">規則</button><button class="go" id="fight">開戰！</button>`;
+    $('#ctl').innerHTML = `${S.online ? '' : '<button id="back">返回</button>'}<button id="rnd">換陣型</button><button id="rul">規則</button><button class="go" id="fight">開戰！</button>`;
+    if (!S.online) $('#back').onclick = stageScreen;
     $('#rnd').onclick = () => { const L = J.smartLayout(0, J.rng((Math.random() * 1e9) >>> 0)); applyLayout(L); toast('換好了'); };
     $('#rul').onclick = showRules;
     $('#fight').onclick = S.online ? netReady : beginBattle;
@@ -179,8 +293,8 @@
     const L = {}; for (const p of S.g.pieces) if (p.side === 0) L[p.at] = p.kind;
     const errs = J.setupProblems(0, L); if (errs.length) { toast(errs[0]); return; }
     S.brain = S.online ? null : J.newBrain(S.g, 1); S.phase = 'play'; S.swapSel = null;
-    $('#ctl').innerHTML = `<button id="rul">規則</button><button id="quit">認輸</button>`;
-    $('#rul').onclick = showRules;
+    $('#ctl').innerHTML = `<button id="rul">規則</button><button id="fal">陣亡</button><button id="quit">認輸</button>`;
+    $('#rul').onclick = showRules; $('#fal').onclick = showFallen;
     $('#quit').onclick = () => { if (S.busy) return; S.g.over = { winner: 1, why: 'quit' }; if (S.online) netPresence({ q: 1 }); endGame(); };
     toast(S.g.turn === 0 ? '猜拳結果：你先走！' : S.online ? '猜拳結果：對手先走' : '猜拳結果：電腦先走', 2000);
     render();
@@ -230,6 +344,32 @@
     const me = $('#mest'); if (me && S.phase === 'play') me.textContent = `剩 ${alive(0)} 子・吃掉 ${S.stats.kill} 個`;
     const tn = $('#turn'); if (tn && S.phase === 'play') { tn.textContent = g.over ? '結束' : g.turn === 0 ? '輪到你' : S.online ? '對手想…' : '電腦想…'; tn.className = 'turn' + (g.turn === 0 && !g.over ? ' my' : ''); }
     const ai = $('#aist'); if (ai && S.phase === 'play') ai.textContent = g.turn === 1 ? '思考中…' : '等你走';
+    if ($('#ov2.on')) fallenBody();
+  }
+
+  // ---------- 陣亡名單 ----------
+  // 用另一層（在交鋒動畫底下），電腦走棋時開著也會自動更新
+  function showFallen() {
+    let o = $('#ov2'); if (!o) { o = document.createElement('div'); o.id = 'ov2'; o.className = 'ov ov2'; $('#app').appendChild(o); }
+    o.classList.add('on', 'dim'); fallenBody();
+    o.onclick = (e) => { if (e.target === o || e.target.id === 'fclose') { o.classList.remove('on', 'dim'); o.innerHTML = ''; } };
+  }
+  function fallenBody() {
+    const o = $('#ov2'); if (!o || !S.g) return;
+    const dead = (side) => S.g.pieces.filter((p) => p.side === side && !p.alive);
+    const tiles = (list, side) => {
+      const c = {}; for (const p of list) c[p.kind] = (c[p.kind] || 0) + 1;
+      return J.KINDS.filter((k) => c[k]).map((k) => `<div class="ft">${blockHTML(k, side, .82).html}${c[k] > 1 ? `<i>×${c[k]}</i>` : ''}</div>`).join('');
+    };
+    const mine = dead(0), theirs = dead(1), seen = theirs.filter((p) => p.known), unseen = theirs.length - seen.length;
+    const opp = S.online ? '對手' : '電腦';
+    o.innerHTML = `<div class="rules fal"><div class="rh">陣亡名單</div><div class="rbody">
+      <h4>我方陣亡・${mine.length} 顆</h4>
+      <div class="fg">${mine.length ? tiles(mine, 0) : '<p class="fn">還沒有損失</p>'}</div>
+      <h4>${opp}陣亡・${theirs.length} 顆</h4>
+      <div class="fg">${tiles(seen, 1)}${unseen ? `<div class="ft">${blockHTML('排長', 1, .82, true).html}<i>×${unseen}</i></div>` : ''}${theirs.length ? '' : '<p class="fn">還沒有吃到</p>'}</div>
+      ${unseen ? `<p class="fn">${S.g.reveal ? '同歸於盡時不一定看得到對方是什麼棋，' : '裁判模式不公開被吃掉的是什麼棋，'}蓋著的有 ${unseen} 顆。</p>` : ''}
+      </div><button class="go" id="fclose">知道了</button></div>`;
   }
 
   // ---------- 點棋盤 ----------
@@ -263,7 +403,7 @@
     if (S.g.over || S.g.turn !== 1) return;
     S.busy = true; render();
     await wait(500);
-    const m = J.chooseMove(S.g, S.brain, S.level);
+    const m = J.chooseMove(S.g, S.brain, opp()[3]);
     await doMove(m);
     S.busy = false;
     if (S.g.over) return endGame();
@@ -376,24 +516,34 @@
 
   // ---------- 結束 ----------
   function endGame() {
+    // 一局只結束一次（連線時結束會更新自己的狀態，對方/自己的回音不能再觸發一次）
+    if (!S.g || S.g.ended) return; S.g.ended = true;
     render();
     const g = S.g, w = g.over.winner;
     const why = { flag: w === 0 ? '你奪下了敵方軍旗' : '你的軍旗被奪走了', nomove: w === 0 ? '對方已經沒有棋子可以走' : '你已經沒有棋子可以走', quiet: '雙方 80 步都沒有交手', long: '下太久了', stuck: '雙方都不能動', quit: '你認輸了', oquit: '對手認輸了', gone: '對手離開了' }[g.over.why];
     const title = w === 0 ? '勝利！' : w === 1 ? '輸了…' : '和局';
     if (S.online) { netPresence({ done: 1 }); }
+    const rec = recGame();
+    let recLine = '';
+    const canNext = !S.online && S.mode !== 'free' && w === 0 && S.stage < NST;
+    const backLab = S.online ? '回首頁' : S.mode === 'free' ? '換對手' : '選關卡';
+    if (rec) { const lab = S.online ? '連線對戰' : S.mode === 'free' ? `自由對弈・${freeOf(S.free)[1]}` : `第 ${S.stage} 關`, x = rec.r[rec.mode];
+      if (rec.unlocked) recLine += `<div class="unl">解鎖第 ${rec.unlocked} 關：${stName(rec.unlocked)}</div>`;
+      if (rec.cleared) recLine += `<div class="unl">全部 ${NST} 關破關！你就是總司令</div>`;
+      recLine += `<div class="er">${lab}戰績 <b>${recTxt(x)}</b>${w === 0 && rec.r.streak >= 2 ? `<span class="stk">${rec.r.streak} 連勝${rec.r.streak === rec.r.best && rec.r.streak >= 3 ? '・新紀錄' : ''}</span>` : ''}</div>`; }
     // 結束後把電腦的棋子全部翻開
     for (const p of g.pieces) if (p.side === 1) p.known = true;
     render();
     setTimeout(() => {
       const ov = $('#ov');
       ov.innerHTML = `<div class="end ${w === 0 ? 'win' : w === 1 ? 'lose' : ''}"><div class="et">${title}</div><div class="ew">${why}</div>
-        <div class="es"><div><b>${S.stats.kill}</b>吃掉敵人</div><div><b>${S.stats.lost}</b>自己損失</div><div><b>${g.ply}</b>總步數</div></div>
-        <div class="eb"><button id="again" class="go">${S.online ? '再開一局' : '再來一局'}</button><button id="look">看棋盤</button><button id="home">${S.online ? '回首頁' : '換難度'}</button></div></div>`;
+        <div class="es"><div><b>${S.stats.kill}</b>吃掉敵人</div><div><b>${S.stats.lost}</b>自己損失</div><div><b>${g.ply}</b>總步數</div></div>${recLine}
+        <div class="eb"><button id="again" class="go">${S.online ? '再開一局' : canNext ? '下一關' : w === 0 || S.mode === 'free' ? '再來一局' : '再挑戰'}</button><button id="look">看棋盤</button><button id="home">${backLab}</button></div></div>`;
       ov.classList.add('on', 'dim');
-      $('#again').onclick = () => { ov.classList.remove('on', 'dim'); if (S.online) { netLeave(); lobby(); } else setupGame(); };
-      $('#home').onclick = () => { ov.classList.remove('on', 'dim'); netLeave(); startScreen(); };
+      $('#again').onclick = () => { ov.classList.remove('on', 'dim'); if (S.online) { netLeave(); lobby(); } else { if (canNext) S.stage++; setupGame(); } };
+      $('#home').onclick = () => { ov.classList.remove('on', 'dim'); if (S.online) { netLeave(); startScreen(); } else stageScreen(); };
       $('#look').onclick = () => { ov.classList.remove('on', 'dim'); ov.innerHTML = '';
-        $('#ctl').innerHTML = `<button class="go" id="again2">${S.online ? '再開一局' : '再來一局'}</button><button id="home2">${S.online ? '回首頁' : '換難度'}</button>`; $('#again2').onclick = () => { if (S.online) { netLeave(); lobby(); } else setupGame(); }; $('#home2').onclick = () => { netLeave(); startScreen(); }; toast(S.online ? '對手的棋子都翻開了' : '電腦的棋子都翻開了', 2500); };
+        $('#ctl').innerHTML = `<button class="go" id="again2">${S.online ? '再開一局' : canNext ? '下一關' : '再來一局'}</button><button id="home2">${backLab}</button>`; $('#ctl').insertAdjacentHTML('beforeend', '<button id="fal2">陣亡</button>'); $('#fal2').onclick = showFallen; $('#again2').onclick = () => { if (S.online) { netLeave(); lobby(); } else { if (canNext) S.stage++; setupGame(); } }; $('#home2').onclick = () => { if (S.online) { netLeave(); startScreen(); } else stageScreen(); }; toast(S.online ? '對手的棋子都翻開了' : '電腦的棋子都翻開了', 2500); };
     }, 400 * FAST());
   }
 
@@ -489,7 +639,7 @@
       setupGame();
     }
     if (pr.L && !o.oppL) { const L = decL(String(pr.L)); if (okLayout(L)) { o.oppL = L; const a = $('#aist'); if (a && S.phase === 'setup') a.textContent = '對手排好了'; maybeStart(); } }
-    if (pr.q && S.phase === 'play' && !S.g.over) { S.g.over = { winner: 0, why: 'oquit' }; return endGame(); }
+    if (pr.q && S.phase === 'play' && !S.g.over) { S.g.over = { winner: 0, why: 'oquit' }; if (!S.busy) endGame(); return; } // 動畫中：等這步播完再結束
     if (typeof pr.M === 'string') { o.oppM = pr.M; netPump(); }
   }
   function netReady() {
@@ -544,7 +694,19 @@
     $('#rclose').onclick = () => { ov.classList.remove('on', 'dim'); ov.innerHTML = ''; };
   }
 
+  // ---------- 大螢幕等比放大（iPad、電腦）：手機版不變 ----------
+  function fitApp() {
+    const app = $('#app'); if (!app) return;
+    let k = Math.min(innerWidth / 440, innerHeight / 740);
+    if (!(k >= 1.1)) k = 1; k = Math.min(k, 2.2);
+    document.documentElement.style.setProperty('--k', k);
+    if (k === 1) { app.style.transform = ''; app.style.height = ''; app.style.width = ''; return; }
+    app.style.width = '440px'; app.style.height = (innerHeight / k) + 'px';
+    app.style.transformOrigin = 'top center'; app.style.transform = `scale(${k})`;
+  }
+  fitApp(); addEventListener('resize', fitApp);
+
   // 測試用
-  window.__jq = { S, J, render, humanMove: (m) => humanMove(m), setupGame, beginBattle, lobby };
+  window.__jq = { S, J, render, showFallen, stageScreen, startScreen, humanMove: (m) => humanMove(m), setupGame, beginBattle, lobby, endGame, showRecord };
   try { if (window.JQ_SITE && new URLSearchParams(location.search).get('r')) lobby(); else startScreen(); } catch (e) { startScreen(); }
 })();

@@ -313,7 +313,16 @@
   const LEVELS = {
     easy: { noise: 4.0, risk: 0.25, advance: 0.05, randomRate: 0.35 },
     normal: { noise: 0.9, risk: 0.7, advance: 0.12, randomRate: 0.04 },
-    hard: { noise: 0.25, risk: 0.7, advance: 0.22, randomRate: 0 },
+    hard: { noise: 0.25, risk: 0.7, advance: 0.22, randomRate: 0, look: true },
+    // 闖關：第 1 關最弱，第 8 關最強
+    s1: { noise: 7.0, risk: 0.1, advance: 0.03, randomRate: 0.6 },
+    s2: { noise: 4.0, risk: 0.25, advance: 0.05, randomRate: 0.35 },
+    s3: { noise: 2.4, risk: 0.45, advance: 0.08, randomRate: 0.22 },
+    s4: { noise: 1.6, risk: 0.55, advance: 0.1, randomRate: 0.12 },
+    s5: { noise: 0.9, risk: 0.7, advance: 0.12, randomRate: 0.04 },
+    s6: { noise: 0.5, risk: 0.7, advance: 0.17, randomRate: 0.01 },
+    s7: { noise: 0.25, risk: 0.7, advance: 0.22, randomRate: 0, look: true },
+    s8: { noise: 0.12, risk: 0.75, advance: 0.25, randomRate: 0, look: true, top: 10, samples: 20 },
   };
 
   function threatTo(g, b, bel, n, myKind, side) {
@@ -394,17 +403,17 @@
       scored.push({ m, s });
       if (s > bestScore) { bestScore = s; best = m; }
     }
-    if (level === 'hard' && scored.length > 1) return lookahead(g, b, bel, scored, side);
+    if (P.look && scored.length > 1) return lookahead(g, b, bel, scored, side, P);
     return best;
   }
 
   // 困難：把對方沒翻開的棋子「猜」幾種可能，往後多想一步（對方最好的反擊）
   function sampleKind(B, R) { let x = R(); for (const [k, p] of Object.entries(B)) { x -= p; if (x <= 0) return k; } return Object.keys(B)[0]; }
-  function lookahead(g, b, bel, scored, side) {
+  function lookahead(g, b, bel, scored, side, P) {
     const R = g.R;
     scored.sort((a, c) => c.s - a.s);
-    const top = scored.slice(0, 7);
-    const N = 10;
+    const top = scored.slice(0, (P && P.top) || 7);
+    const N = (P && P.samples) || 10;
     let best = top[0].m, bestV = -1e9;
     for (const { m, s } of top) {
       if (s > 500) return m;

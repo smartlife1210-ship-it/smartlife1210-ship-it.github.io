@@ -8,19 +8,19 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@500;700;900&family=Noto+Serif+TC:wght@700;900&family=Baloo+2:wght@800&display=swap">
 <style>
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-html,body{margin:0;height:100%;background:#2E5E25;font-family:'Noto Sans TC',system-ui,sans-serif;color:#2B2B2B;overscroll-behavior:none}
+html,body{margin:0;height:100%;overflow:hidden;background:#2E5E25;font-family:'Noto Sans TC',system-ui,sans-serif;color:#2B2B2B;overscroll-behavior:none}
 button{font-family:inherit;cursor:pointer}
 #app{position:relative;max-width:440px;height:100vh;height:100dvh;margin:0 auto;overflow:hidden;background:#4C8F37}
 /* 開始畫面 */
 .start{position:absolute;inset:0;background:linear-gradient(#5FB8EE 0,#A9DEFA 46%,#FFF6E3 60%);display:flex;flex-direction:column;align-items:center;overflow:hidden}
 .start .sun{position:absolute;left:50%;top:-200px;width:900px;height:900px;margin-left:-450px;background:repeating-conic-gradient(rgba(255,255,255,.16) 0 6deg,transparent 6deg 18deg);-webkit-mask:radial-gradient(circle,#000 0 25%,transparent 55%);mask:radial-gradient(circle,#000 0 25%,transparent 55%);animation:spin 60s linear infinite}
 @keyframes spin{to{transform:rotate(360deg)}}
-.logo{position:relative;margin-top:7vh;font-size:46px;font-weight:900;letter-spacing:2px;background:linear-gradient(#FFE680 20%,#FFB300 80%);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 -2px 0 #7A3E00) drop-shadow(2px 0 0 #7A3E00) drop-shadow(-2px 0 0 #7A3E00) drop-shadow(0 6px 0 #7A3E00) drop-shadow(0 8px 10px rgba(0,0,0,.35))}
+.logo{position:relative;margin-top:calc(7vh / var(--k,1));font-size:46px;font-weight:900;letter-spacing:2px;background:linear-gradient(#FFE680 20%,#FFB300 80%);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 -2px 0 #7A3E00) drop-shadow(2px 0 0 #7A3E00) drop-shadow(-2px 0 0 #7A3E00) drop-shadow(0 6px 0 #7A3E00) drop-shadow(0 8px 10px rgba(0,0,0,.35))}
 .start .sub{position:relative;margin-top:6px;color:#fff;font-weight:900;letter-spacing:2px;text-shadow:0 2px 0 rgba(20,60,100,.35)}
-.trio{position:relative;display:flex;align-items:flex-end;margin:3vh 0 0}
+.trio{position:relative;display:flex;align-items:flex-end;margin:calc(3vh / var(--k,1)) 0 0}
 .trio svg{animation:hop 2.4s infinite}.trio svg:nth-child(2){animation-delay:.3s;margin:0 -14px}.trio svg:nth-child(3){animation-delay:.6s}
 @keyframes hop{0%,80%,100%{transform:translateY(0)}88%{transform:translateY(-10px)}}
-.panel{position:relative;width:calc(100% - 32px);margin-top:2vh;background:#fff;border-radius:24px;padding:16px;box-shadow:0 10px 30px rgba(0,0,0,.18)}
+.panel{position:relative;width:calc(100% - 32px);margin-top:calc(2vh / var(--k,1));background:#fff;border-radius:24px;padding:16px;box-shadow:0 10px 30px rgba(0,0,0,.18)}
 .lab{font-size:13px;font-weight:900;color:#8A7F6A;margin:4px 2px 6px}
 .seg{display:flex;gap:6px;margin-bottom:10px}
 .seg button{flex:1;min-height:44px;line-height:1.25;padding:4px 6px;border:none;border-radius:13px;background:#F3EBD8;color:#5E5545;font-size:14.5px;font-weight:900}
@@ -225,6 +225,55 @@ html,body{background:#14170F}
 .start .logo,.start .sub,.start .trio{flex:none}
 @media (max-height:760px){.logo{margin-top:3vh;font-size:38px}.trio{margin-top:1.5vh}.trio svg{transform:scale(.78)}.trio{margin-bottom:-12px;margin-top:0}}
 .zoom{gap:6px}.zoom button{width:40px;height:40px;opacity:.85;font-size:20px}
+.txt2{display:flex;gap:8px}.txt2 .txt{flex:1;min-width:0;margin-top:6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.txt2 .txt+.txt{border-left:1px solid rgba(156,122,46,.35);border-radius:0}
+.rec .rk{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));text-align:center;margin:6px 0 12px;font-size:12px;color:#6E5E3A;font-weight:700}
+.rec .rk b{display:block;font-family:'Noto Serif TC',serif;font-size:24px;color:#2B2B2B}
+.rec .rn{margin:6px 0 12px;color:#6E5E3A}
+.rt{width:100%;border-collapse:collapse;font-size:14px;text-align:center}
+.rt th{text-align:left;font-weight:700;color:#4A402A;padding:8px 2px;white-space:nowrap}
+.rt td{padding:8px 2px;font-variant-numeric:tabular-nums}
+.rt tr:first-child td{font-size:12px;color:#8E7E58;font-weight:700}
+.rt tr+tr{border-top:1px solid rgba(156,122,46,.25)}
+.rt tr.sum{border-top:2px solid #B79A55;font-weight:900}.rt tr.sum th{font-weight:900}
+.rnote{margin-top:10px!important;font-size:12.5px;color:#8E7E58;line-height:1.5}
+.rbtn{display:flex;gap:8px;margin:10px 16px 16px}.rbtn button{flex:1;min-height:50px;border:none;border-radius:10px;font-size:16px;font-weight:900}
+.rbtn button:not(.go){background:#E2D5B4;color:#4A402A}.rbtn button.warn{background:#8E2226;color:#F3E2B0}
+.rec .rbtn .go{margin:0}
+.er{margin:-6px 0 14px;font-size:13.5px;color:#6E5E3A;font-weight:700;line-height:1.6}.er b{color:#2B2B2B}
+.er .stk{display:inline-block;margin-left:8px;padding:0 8px;border-radius:6px;background:#8E2226;color:#F3E2B0;font-size:12.5px}
+.blk .fc .lb{font-family:'Noto Sans TC',system-ui,sans-serif;font-weight:900;letter-spacing:1px}
+.ov2{z-index:95}
+.fal .rbody h4{margin-top:10px}
+.fg{display:flex;flex-wrap:wrap;gap:10px 8px;padding:6px 0 4px}
+.ft{position:relative;filter:grayscale(.55) brightness(.92)}
+.ft i{position:absolute;right:-6px;top:-6px;font-style:normal;min-width:22px;height:22px;padding:0 5px;border-radius:11px;background:#2F3B1E;color:#F3E2B0;font-size:12.5px;font-weight:900;line-height:22px;text-align:center;box-shadow:0 0 0 2px #F4ECD8}
+.fn{font-size:13px;color:#8E7E58!important;margin:2px 0!important}
+.stg{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin-bottom:6px}
+.stg button{min-height:58px;padding:4px 2px 5px;border:1px solid #C9B78A;border-radius:8px;background:#E2D5B4;color:#4A402A;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-size:12.5px;font-weight:900}
+.stg button svg{width:30px;height:30px;flex:none}
+.stg button.on{background:linear-gradient(#4E5E34,#2F3B1E);color:#F3E2B0;border-color:#1C2412;box-shadow:inset 0 1px 0 rgba(255,255,255,.2),0 2px 0 #1C2412}
+.stg button.lock{background:#D9CDAE;color:#9C8A5E;border-style:dashed}
+.stn{min-height:20px;margin:2px 2px 8px;font-size:13px;color:#6E5E3A;line-height:1.45}.stn b{color:#2B2B2B;margin-right:8px;font-family:'Noto Serif TC',serif;font-size:15px}
+.stn.warn b{color:#8E2226}
+.unl{margin:-6px auto 12px;display:inline-block;padding:4px 14px;border-radius:8px;background:linear-gradient(#4E5E34,#2F3B1E);color:#F3E2B0;font-weight:900;font-size:14.5px;font-family:'Noto Serif TC',serif;letter-spacing:1px}
+.rt th small{font-size:12px;font-weight:700;color:#8E7E58}
+.stl{display:flex;flex-direction:column;gap:6px}
+.stl button{display:flex;align-items:center;gap:10px;min-height:62px;padding:8px 10px;border:1px solid #C9B78A;border-radius:10px;background:#EFE5CC;color:#2B2B2B;text-align:left}
+.stl .ic{flex:none;width:44px;height:44px;display:flex;align-items:center;justify-content:center}
+.stl .tx{flex:1;min-width:0;display:flex;flex-direction:column;line-height:1.3}
+.stl .tx small{font-size:12px;font-weight:700;color:#8E7E58}
+.stl .tx b{font-family:'Noto Serif TC',serif;font-size:17px;font-weight:900}
+.stl .tx em{font-style:normal;font-size:12.5px;color:#6E5E3A;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.stl .tg2{flex:none;display:flex;flex-direction:column;align-items:flex-end;gap:3px}
+.stl .tg2 i{font-style:normal;font-size:12px;font-weight:900;padding:2px 8px;border-radius:6px}
+.stl .tg2 i.ok{background:#3C4A2A;color:#E7C977}.stl .tg2 i.now{background:#8E2226;color:#F3E2B0}
+.stl .tg2 u{text-decoration:none;font-size:11.5px;color:#8E7E58;font-weight:700;white-space:nowrap}
+.stl button.cur{border:2px solid #8E2226;background:#F6EEDA;box-shadow:0 2px 8px rgba(94,18,20,.2)}
+.stl button.lock{background:#DDD1B2;border-style:dashed;color:#8E7E58}.stl button.lock .tx b{color:#9C8A5E}
+.stp .msg{min-height:20px;margin-top:8px;text-align:center;font-size:13.5px;font-weight:700;color:#8E2226}
+.stp .txt{margin-top:2px}
+.mtab{margin-bottom:10px}.mtab button{min-height:46px;font-size:16px;letter-spacing:2px}
 </style>
 </head>
 <body>

@@ -15,3 +15,9 @@ cd web && python3 gen_art.py   # 只有改棋盤背景才要
 python3 assemble.py
 cp site.html ../../../junqi/index.html && cp version.txt ../../../junqi/version.txt
 ```
+
+測試：
+```
+cd web && node test.js                 # 規則與電腦 AI（340 項）
+python3 assemble.py && python3 tests/sweep.py   # 7 種螢幕畫面全流程＋假房間連線（要 playwright）
+```

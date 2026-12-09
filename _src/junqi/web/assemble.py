@@ -17,3 +17,10 @@ site=site.replace('<script>window.ART=',ck+'<script>window.ART=',1)
 site=site.replace('<div class="foot">試玩版・<a class="home"','<div class="foot"><a class="home"')
 open('site.html','w').write(site)
 print('site',len(site)//1024,'KB')
+
+# 安全檢查：產生的網頁裡每一段程式都要能被瀏覽器解析，不然整個網頁會壞掉
+import subprocess, sys
+chk = r"""const fs=require('fs');for(const f of process.argv.slice(1)){const h=fs.readFileSync(f,'utf8');for(const m of h.matchAll(/<script>([\s\S]*?)<\/script>/g)){try{new Function(m[1])}catch(e){console.error('語法錯誤 '+f+'：'+e.message);process.exit(1)}}}"""
+if subprocess.run(['node', '-e', chk, 'index.html', 'site.html']).returncode:
+    sys.exit('網頁程式有語法錯誤，先不要上傳！')
+print('語法檢查 OK')

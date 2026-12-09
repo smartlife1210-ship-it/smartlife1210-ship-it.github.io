@@ -219,7 +219,8 @@ html,body{background:#14170F}
 .pc.swok .blk::before{content:'';position:absolute;left:-22%;right:-22%;bottom:-16%;height:42%;border-radius:50%;background:radial-gradient(rgba(120,220,110,.95),rgba(80,190,70,0) 70%);animation:pulse 1.3s infinite}
 .pc.swok .fc{box-shadow:inset 0 0 0 2px #5FC24F!important}
 .pc.swno .lift{filter:grayscale(.85) brightness(.62)}
-.start{overflow-y:auto;overflow-x:hidden;-webkit-overflow-scrolling:touch}
+.start{overflow-y:auto;overflow-x:hidden;-webkit-overflow-scrolling:touch;scrollbar-width:none}
+.start::-webkit-scrollbar,.vp::-webkit-scrollbar,.tray::-webkit-scrollbar{display:none;width:0;height:0}
 .start .foot{position:relative;bottom:auto;margin:auto 0 0;padding:16px 0 calc(12px + env(safe-area-inset-bottom));flex:none}
 .start .panel{flex:none;margin-bottom:8px}
 .start .logo,.start .sub,.start .trio{flex:none}

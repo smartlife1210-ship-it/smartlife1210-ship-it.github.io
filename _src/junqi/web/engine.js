@@ -198,10 +198,11 @@
   }
 
   // 碰撞結果：'a' 攻方贏、'd' 守方贏（攻方死）、'both' 同歸於盡、'flag' 攻方拿到軍旗
-  function clash(ak, dk) {
+  // 地雷：工兵挖掉；炸彈同歸於盡；其他棋子第一次踩到會陣亡、地雷留著，第二次踩到地雷就爆掉（同歸於盡）
+  function clash(ak, dk, dHits) {
     if (dk === '軍旗') return 'flag';
     if (ak === '炸彈' || dk === '炸彈') return 'both';
-    if (dk === '地雷') return ak === '工兵' ? 'a' : 'd';
+    if (dk === '地雷') return ak === '工兵' ? 'a' : (dHits || 0) >= 1 ? 'both' : 'd';
     if (RANK[ak] > RANK[dk]) return 'a';
     if (RANK[ak] < RANK[dk]) return 'd';
     return 'both';
@@ -219,7 +220,8 @@
       g.board[mv.from] = null; g.board[mv.to] = a.id; a.at = mv.to; g.quiet++;
     } else {
       const d = pieceAt(g, mv.to);
-      const res = clash(a.kind, d.kind);
+      const res = clash(a.kind, d.kind, d.hits);
+      if (d.kind === '地雷' && a.kind !== '工兵' && a.kind !== '炸彈') { d.hits = (d.hits || 0) + 1; ev.mineHit = d.hits; }
       Object.assign(ev, { defender: d.id, defenderKind: d.kind, result: res });
       g.quiet = 0;
       const kill = (p) => { p.alive = false; p.known = true; g.board[p.at] = null; };
@@ -328,6 +330,7 @@
   function threatTo(g, b, bel, n, myKind, side) {
     // 敵人下一步能不能打到 n 這一格，打到時我方輸的機率
     let worst = 0;
+    const here = pieceAt(g, n), q2hits = here && here.kind === myKind ? here.hits : 0; // 地雷被踩過幾次（大家都看得到）
     for (const q of g.pieces) {
       if (!q.alive || q.side === side) continue;
       if (!canMoveKind(q.kind) && b.info[q.id].poss.size === 1) continue;
@@ -340,7 +343,7 @@
       let pLose = 0; const B = bel[q.id];
       for (const [k, pk] of Object.entries(B)) {
         if (!canMoveKind(k)) continue;
-        const r = clash(k, myKind);
+        const r = clash(k, myKind, q2hits);
         if (r === 'a' || r === 'both') pLose += pk;
       }
       worst = Math.max(worst, pLose);
@@ -365,7 +368,7 @@
       if (m.attack) {
         const q = pieceAt(g, m.to); const B = bel[q.id];
         for (const [k, pk] of Object.entries(B)) {
-          const r = clash(me.kind, k);
+          const r = clash(me.kind, k, q.hits);
           let v = 0;
           if (r === 'flag') v = 1000;
           else if (r === 'a') v = VALUE[k] * (k === '地雷' ? 1.4 : 1);
@@ -428,7 +431,7 @@
         let v = 0;
         const a = g.pieces[board[m.from]];
         if (m.attack) {
-          const d = g.pieces[board[m.to]]; const r = clash(a.kind, kindOf(d));
+          const d = g.pieces[board[m.to]]; const r = clash(a.kind, kindOf(d), d.hits);
           if (r === 'flag') { v += 1000; }
           else if (r === 'a') { v += VALUE[kindOf(d)]; alive[d.id] = false; board[m.from] = null; board[m.to] = a.id; at[a.id] = m.to; }
           else if (r === 'd') { v -= VALUE[a.kind]; alive[a.id] = false; board[m.from] = null; }
@@ -442,7 +445,7 @@
             if (!q.alive || q.side === side) continue;
             for (const mv of movesFrom(fake, q.at)) {
               if (!mv.attack) continue;
-              const d = fake.pieces[board[mv.to]]; const r = clash(q.kind, d.kind);
+              const d = fake.pieces[board[mv.to]]; const r = clash(q.kind, d.kind, d.hits);
               let gain = 0;
               if (r === 'flag') gain = 1000; else if (r === 'a') gain = VALUE[d.kind]; else if (r === 'd') gain = -VALUE[q.kind]; else gain = VALUE[d.kind] - VALUE[q.kind];
               if (gain > worst) worst = gain;

@@ -15,7 +15,9 @@ ok(J.clash('司令', '軍長') === 'a', '司令吃軍長'); ok(J.clash('排長',
 ok(J.clash('團長', '團長') === 'both', '一樣大同歸於盡'); ok(J.clash('炸彈', '司令') === 'both', '炸彈同歸於盡');
 ok(J.clash('司令', '炸彈') === 'both', '碰到炸彈同歸於盡'); ok(J.clash('工兵', '地雷') === 'a', '工兵挖地雷');
 ok(J.clash('司令', '地雷') === 'd', '司令踩地雷會死'); ok(J.clash('炸彈', '地雷') === 'both', '炸彈炸地雷');
-ok(J.clash('工兵', '軍旗') === 'flag', '工兵能拿軍旗'); ok(J.clash('炸彈', '軍旗') === 'flag', '炸彈能拿軍旗');
+ok(J.clash('工兵', '軍旗') === 'flag', '工兵能拿軍旗');
+ok(J.clash('司令', '地雷', 0) === 'd', '第一次踩地雷：踩的人陣亡'); ok(J.clash('排長', '地雷', 1) === 'both', '第二次踩地雷：地雷爆掉同歸於盡');
+ok(J.clash('工兵', '地雷', 1) === 'a', '踩過的地雷工兵照樣挖'); ok(J.clash('炸彈', '地雷', 1) === 'both', '炸彈炸地雷'); ok(J.clash('炸彈', '軍旗') === 'flag', '炸彈能拿軍旗');
 // 公路一步
 let g = blank(); put(g, 0, 8, 2, '團長');
 ok(tos(g, 8, 2).length >= 4, '行營中心可以斜走');
@@ -62,5 +64,31 @@ g = blank(); g.rail = 'three'; put(g, 0, 10, 0, '團長'); put(g, 0, 9, 0, '排�
 g = blank(); g.rail = 'three'; put(g, 0, 10, 0, '團長'); put(g, 1, 9, 0, '排長'); ok(!has(g, 10, 0, 8, 0), '說明書：不能穿過敵人'); ok(has(g, 10, 0, 9, 0), '說明書：可以打第一個敵人');
 g = blank(); g.rail = 'three'; put(g, 0, 10, 0, '工兵'); ok(has(g, 10, 0, 8, 1) === false && has(g, 10, 0, 10, 2) && !has(g, 10, 0, 6, 4), '說明書：工兵也最多三步');
 g = blank(); g.rail = 'three'; put(g, 0, 7, 0, '工兵'); ok(has(g, 7, 0, 6, 2), '說明書：工兵三步內可以轉彎');
+
+// 實戰：兩顆排長先後踩同一顆地雷（第一次地雷還在，第二次爆掉）
+{
+  const g = J.newGame({ seed: 7 });
+  const mine = g.pieces.find((p) => p.side === 1 && p.kind === '地雷');
+  const atk = g.pieces.filter((p) => p.side === 0 && p.kind === '排長');
+  const place = (p) => {
+    for (let n = 0; n < g.board.length; n++) {
+      const o = J.pieceAt(g, n); if (o && o !== p) continue;
+      const old = p.at; g.board[old] = null; p.at = n; g.board[n] = p.id; g.turn = 0;
+      if (J.movesFrom(g, n).some((m) => m.to === mine.at && m.attack)) return n;
+      g.board[n] = null; p.at = old; g.board[old] = p.id;
+    }
+    // 清出一條路：把地雷旁邊的藍方棋子拿掉再試
+    return -1;
+  };
+  // 拿掉地雷周圍擋路的藍方棋子
+  for (const p of g.pieces) if (p.side === 1 && p !== mine && p.kind !== '軍旗') { p.alive = false; g.board[p.at] = null; }
+  const n1 = place(atk[0]);
+  ok(n1 >= 0, '實戰：排長走得到地雷旁');
+  const e1 = J.play(g, { from: n1, to: mine.at });
+  ok(e1.result === 'd' && mine.alive && !atk[0].alive && mine.hits === 1, '實戰：第一次踩地雷，排長陣亡、地雷還在');
+  g.over = null; const n2 = place(atk[1]);
+  const e2 = J.play(g, { from: n2, to: mine.at });
+  ok(e2.result === 'both' && !mine.alive && !atk[1].alive, '實戰：第二次踩地雷，地雷爆掉、排長也陣亡');
+}
 console.log((n - fails) + '/' + n + ' 項通過');
 process.exit(fails ? 1 : 0);

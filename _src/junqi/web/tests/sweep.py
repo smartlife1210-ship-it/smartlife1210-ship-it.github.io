@@ -8,8 +8,8 @@ FAKE=open(os.path.join(HERE,'fakeroom.js')).read()
 CHK="""(tag)=>{const W=innerWidth,H=innerHeight,b=[];
  for(const el of document.querySelectorAll('button,input,.lab,.sub,.foot,.msg,.tag,.nm b,.sub2,.cnt,.turn,.et,.ew,.er,.unl,.stl b,.stl em,.rh,.lnk,.toast.on,.logo')){
   const r=el.getBoundingClientRect(); if(!r.width||getComputedStyle(el).visibility==='hidden')continue;
-  if(r.right>W+1||r.left<-1)b.push('out:'+(el.id||el.textContent.slice(0,10)));
-  if(el.scrollWidth>el.clientWidth+1&&!el.matches('.stl button,.stl em,input'))b.push('clip:'+el.textContent.slice(0,12));
+  if((r.right>W+1||r.left<-1)&&!el.closest('.tray'))b.push('out:'+(el.id||el.textContent.slice(0,10)));
+  if(el.scrollWidth>el.clientWidth+1&&!el.matches('.stl button,.stl em,input,.tray button'))b.push('clip:'+el.textContent.slice(0,12));
   if(el.tagName==='BUTTON'&&(r.height<40||r.width<40)&&!el.closest('.zoom'))b.push('small:'+el.textContent.slice(0,8)+':'+Math.round(r.width)+'x'+Math.round(r.height));
   if(el.tagName==='BUTTON'){const cx=r.left+r.width/2,cy=r.top+r.height/2; if(cy>0&&cy<H){const t=document.elementFromPoint(cx,cy); if(t&&!el.contains(t)&&!t.contains(el)&&!(t.closest('.ov')&&!el.closest('.ov')))b.push('covered:'+el.textContent.slice(0,8)+'<-'+(t.className||t.tagName))}}
   const fs=parseFloat(getComputedStyle(el).fontSize); if(fs<11)b.push('tiny:'+el.textContent.slice(0,8)+fs);
@@ -33,6 +33,10 @@ with sync_playwright() as p:
         # 換位
         mine=pg.evaluate("__jq.S.g.pieces.filter(p=>p.side===0).map(p=>p.at)")
         pg.click(f'.pc[data-n="{mine[0]}"]',force=True); pg.wait_for_timeout(200); shot(pg,name,'07swapsel')
+        pg.click('.pm button[data-p="manual"]'); pg.wait_for_timeout(300); shot(pg,name,'07manual')
+        pg.click('.tray .tk[data-k="軍旗"]'); pg.wait_for_timeout(150); pg.locator('.tg.pl').first.click(force=True); pg.wait_for_timeout(150)
+        pg.click('#fillr'); pg.wait_for_timeout(200); shot(pg,name,'07filled')
+        pg.click('.pm button[data-p="auto"]'); pg.wait_for_timeout(200)
         pg.click('#rnd'); pg.wait_for_timeout(200)
         pg.click('#fight'); pg.wait_for_timeout(600)
         for i in range(60):
@@ -55,9 +59,10 @@ with sync_playwright() as p:
         for i in range(60):
             if pg.evaluate('__jq.S.g.over || (__jq.S.g.turn===0 && !__jq.S.busy)'): break
             pg.wait_for_timeout(150)
-        pg.click('#fal'); pg.wait_for_timeout(200); shot(pg,name,'11fallen'); pg.click('#fclose')
+        if pg.is_visible('#fal'): pg.click('#fal'); pg.wait_for_timeout(200); shot(pg,name,'11fallen'); pg.click('#fclose')
+        else: shot(pg,name,'11side')
         pg.click('#zfit'); pg.wait_for_timeout(200); shot(pg,name,'12zoomall'); pg.click('#zme'); pg.wait_for_timeout(200)
-        pg.click('#quit'); pg.wait_for_timeout(900); shot(pg,name,'13end')
+        pg.click('#quit'); pg.wait_for_timeout(200); shot(pg,name,'13quitask'); pg.click('#qyes'); pg.wait_for_timeout(900); shot(pg,name,'13end')
         pg.click('#look'); pg.wait_for_timeout(300); shot(pg,name,'14look')
         pg.click('#home2'); pg.wait_for_timeout(300); pg.click('#back'); pg.wait_for_timeout(200)
         # 連線
@@ -68,7 +73,8 @@ with sync_playwright() as p:
         g2.goto(URL+'?r='+code); g2.wait_for_timeout(500); g2.click('#net'); g2.wait_for_timeout(300)
         res[name]['guest_code']=g2.input_value('#code'); g2.fill('#nick','阿華'); g2.click('#jn'); g2.wait_for_timeout(1200)
         shot(pg,name,'17netsetup')
-        pg.click('#fight'); g2.click('#fight'); pg.wait_for_timeout(1500)
+        g2.evaluate("document.querySelector('.pm button[data-p=manual]').click()"); g2.wait_for_timeout(200); g2.evaluate("document.querySelector('#fillr').click()"); g2.wait_for_timeout(200)
+        pg.click('#fight'); g2.evaluate("document.querySelector('#fight').click()"); pg.wait_for_timeout(1500)
         shot(pg,name,'18netplay')
         res[name]['net_both_play']=[pg.evaluate('__jq.S.phase'),g2.evaluate('__jq.S.phase')]
         # 雙方各走 4 步
@@ -77,7 +83,7 @@ with sync_playwright() as p:
                 P.evaluate("""(()=>{const S=__jq.S,J=__jq.J,g=S.g;if(g.over||g.turn!==0||S.busy)return;const ms=[];for(const q of g.pieces)if(q.side===0&&q.alive)for(const m of J.movesFrom(g,q.at))if(!m.attack)ms.push(m);if(ms.length)__jq.humanMove(ms[0])})()""")
                 P.wait_for_timeout(500)
         res[name]['net_ply']=[pg.evaluate('__jq.S.g.ply'),g2.evaluate('__jq.S.g.ply')]
-        g2.evaluate("document.querySelector('#quit').click()"); pg.bring_to_front(); pg.wait_for_timeout(1500); shot(pg,name,'19netend')
+        g2.evaluate("document.querySelector('#quit').click()"); g2.wait_for_timeout(200); g2.evaluate("document.querySelector('#qyes').click()"); pg.bring_to_front(); pg.wait_for_timeout(1500); shot(pg,name,'19netend')
         res[name]['net_end']=pg.inner_text('.end .ew') if pg.query_selector('.end') else 'none'
         ctx.close()
     b.close()

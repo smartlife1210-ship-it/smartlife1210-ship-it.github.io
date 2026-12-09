@@ -129,7 +129,7 @@
   function bindSnd() { const b = $('#snd'); if (!b) return; b.onclick = (e) => { e.stopPropagation(); const v = SND.toggle(); b.innerHTML = SPK(v); b.setAttribute('aria-label', v ? '音效開著，點一下關掉' : '音效關著，點一下打開'); b.classList.toggle('off', !v); toast(v ? '音效開了' : '音效關了', 1200); }; b.classList.toggle('off', !SND.on); }
 
   // ---------- 狀態 ----------
-  const S = { g: null, brain: null, stage: 1, mode: 'stage', free: 'normal', reveal: true, rail: 'std', phase: 'start', sel: null, moves: [], marks: {}, busy: false, layout: null, swapSel: null, sc: 1, last: null, stats: null };
+  const S = { g: null, brain: null, stage: 1, mode: 'stage', free: 'normal', place: (() => { try { return localStorage.getItem('jq-place') === 'manual' ? 'manual' : 'auto'; } catch (e) { return 'auto'; } })(), reveal: true, rail: 'std', phase: 'start', sel: null, moves: [], marks: {}, busy: false, layout: null, swapSel: null, sc: 1, last: null, stats: null };
   // 闖關：[肩章, 名字, 一句話]；第 n 關用 engine 的 LEVELS['s' + n]
   const STAGES = [
     ['排長', '菜鳥排長', '剛下部隊，常常走錯路'],
@@ -287,8 +287,9 @@ ${sndBtn()}<div class="toast" id="toast"></div>
     <div class="hud top"><div class="av b">${faceSvg(ak, 1, 46)}</div><div class="nm"><b>${an}</b><span class="tag">${S.online ? '連線對手' : otag}</span><div class="sub2" id="aist">準備中</div></div><div class="cnt" id="aicnt"></div></div>
     <div class="zoom"><button id="zin" aria-label="放大">＋</button><button id="zout" aria-label="縮小">－</button><button id="zfit" aria-label="看整張棋盤" class="sm">全部</button><button id="zme" aria-label="回到我方" class="sm">我方</button>${sndBtn()}</div>
     <div class="toast" id="toast"></div>
-    <div class="hud bot"><div class="row1"><div class="av r">${faceSvg('連長', 0, 46)}</div><div class="nm"><b>${S.online ? esc(S.online.nick) : '你'}</b><div class="sub2" id="mest"></div></div><div class="turn" id="turn"></div></div>
+    <div class="hud bot"><div class="glog" id="glog"></div><div class="row1"><div class="av r">${faceSvg('連長', 0, 46)}</div><div class="nm"><b>${S.online ? esc(S.online.nick) : '你'}</b><div class="sub2" id="mest"></div></div><div class="turn" id="turn"></div></div>
       <div class="row2" id="ctl"></div></div>
+    <div class="side" id="side"></div>
     <div class="ov" id="ov"></div>`;
     $('#zin').onclick = () => zoom(S.sc * 1.2); $('#zout').onclick = () => zoom(S.sc / 1.2);
     $('#zfit').onclick = () => { const vp = $('#vp'); zoom(Math.max(.5, (vp.clientHeight - 20) / HC), true); vp.scrollTop = 0; };
@@ -297,9 +298,11 @@ ${sndBtn()}<div class="toast" id="toast"></div>
     $('#layer').onclick = onBoardClick;
   }
   // 底部面板擋住的高度；棋盤最下面一排（我方後排）的位置
-  const hudBot = () => { const h = document.querySelector('.hud.bot'); return h ? h.offsetHeight - 30 : 150; };
+  // 電腦版：寬螢幕、橫的，而且在棋盤畫面（選單頁還是用放大的直式）
+  const isDesk = () => document.documentElement.classList.contains('desk');
+  const hudBot = () => { if (isDesk()) return 0; const h = document.querySelector('.hud.bot'); return h ? h.offsetHeight - 30 : 150; };
   const myBottom = () => nodePos(J.N ? J.N - 1 : 59)[1] + 34;
-  const fitW = () => { const vp = $('#vp'); return vp ? Math.min(1, vp.clientWidth / 390) : 1; };
+  const fitW = () => { const vp = $('#vp'); if (!vp) return 1; if (isDesk()) return Math.max(.5, Math.min(vp.clientWidth / 390, (vp.clientHeight - 24) / HC)); return Math.min(1, vp.clientWidth / 390); };
   function zoom(sc, keep) {
     const vp = $('#vp'); const oldSc = S.sc; sc = Math.max(.5, Math.min(1.9, sc));
     // 以「底部面板上緣」為定點縮放，最下面一排不會跑掉
@@ -323,45 +326,119 @@ ${sndBtn()}<div class="toast" id="toast"></div>
   function setupGame() {
     S.g = J.newGame({ reveal: S.reveal, rail: S.rail, seed: (Date.now() ^ (Math.random() * 1e9)) >>> 0 });
     S.layout = {}; for (const p of S.g.pieces) if (p.side === 0) S.layout[p.at] = p.kind;
-    S.phase = 'setup'; S.swapSel = null; S.sel = null; S.moves = []; S.marks = {}; S.last = null;
+    S.phase = 'setup'; S.swapSel = null; S.sel = null; S.moves = []; S.marks = {}; S.last = null; S.trayK = null; S.lastHud = 0;
     S.stats = { kill: 0, lost: 0 };
-    gameShell(); zoom(fitW(), true); render(); setTimeout(scrollMe, 0);
+    gameShell();
+    if (S.place === 'manual') for (const p of S.g.pieces) if (p.side === 0) { S.g.board[p.at] = null; p.at = -1; }
+    zoom(fitW(), true); render(); setTimeout(scrollMe, 0);
     $('#aist').textContent = S.online ? (S.online.oppL ? '對手排好了' : '對手佈陣中…') : '對手已經排好了';
-    $('#mest').textContent = '點兩顆自己的棋子可以交換';
-    $('#ctl').innerHTML = `${S.online ? '' : '<button id="back">返回</button>'}<button id="rnd">換陣型</button><button id="rul">規則</button><button class="go" id="fight">開戰！</button>`;
-    if (!S.online) $('#back').onclick = stageScreen;
-    $('#rnd').onclick = () => { const L = J.smartLayout(0, J.rng((Math.random() * 1e9) >>> 0)); applyLayout(L); toast('換好了'); };
-    $('#rul').onclick = showRules;
-    $('#fight').onclick = S.online ? netReady : beginBattle;
     $('#turn').textContent = '佈陣中';
+    setupPanel();
+  }
+  // 有位置限制的先擺：軍旗、地雷、炸彈，再來大官到小兵
+  const TRAY_ORDER = ['軍旗', '地雷', '炸彈', '司令', '軍長', '師長', '旅長', '團長', '營長', '連長', '排長', '工兵'];
+  // 佈陣底部：擺法切換、待擺的棋子、按鈕
+  function setupPanel() {
+    const man = S.place === 'manual';
+    const left = S.g.pieces.filter((p) => p.side === 0 && p.at < 0);
+    let tray = '';
+    if (man) {
+      const c = {}; for (const p of left) c[p.kind] = (c[p.kind] || 0) + 1;
+      const sel = S.swapSel !== null ? J.pieceAt(S.g, S.swapSel) : null;
+      tray = `<div class="tray" id="tray">${sel ? `<button class="tback" data-back="1">放回這裡</button>` : ''}${TRAY_ORDER.filter((k) => c[k]).map((k) =>
+        `<button class="tk${S.trayK === k ? ' on' : ''}" data-k="${k}" aria-label="${k}，還有 ${c[k]} 顆">${blockHTML(k, 0, .62).html}${c[k] > 1 ? `<i>×${c[k]}</i>` : ''}</button>`).join('')}${left.length || sel ? '' : '<span class="tdone">全部擺好了，可以開戰！</span>'}</div>`;
+    }
+    const bar = $('#ctl'); const host = bar.parentNode;
+    let pm = $('#pmode'); if (!pm) { pm = document.createElement('div'); pm.id = 'pmode'; host.insertBefore(pm, bar); }
+    pm.innerHTML = `<div class="seg pm"><button data-p="auto" class="${man ? '' : 'on'}">自動擺好</button><button data-p="manual" class="${man ? 'on' : ''}">自己擺</button></div>${tray}`;
+    bar.innerHTML = `${S.online ? '' : '<button id="back">返回</button>'}${man ? '<button id="fillr">自動補齊</button>' : '<button id="rnd">換陣型</button>'}<button id="rul">規則</button><button class="go${man && left.length ? ' dis' : ''}" id="fight">開戰！</button>`;
+    const mest = $('#mest');
+    if (mest) mest.textContent = !man ? '點兩顆自己的棋子可以交換' : S.trayK ? `把${S.trayK}放到亮起來的位置` : left.length ? `還有 ${left.length} 顆沒擺，先點下面的棋子` : '點兩顆棋子可以交換';
+    if (!S.online) $('#back').onclick = stageScreen;
+    if ($('#rnd')) $('#rnd').onclick = () => { const L = J.smartLayout(0, J.rng((Math.random() * 1e9) >>> 0)); applyLayout(L); toast('換好了'); };
+    if ($('#fillr')) $('#fillr').onclick = fillRest;
+    $('#rul').onclick = showRules;
+    $('#fight').onclick = () => {
+      const n = S.g.pieces.filter((p) => p.side === 0 && p.at < 0).length;
+      if (n) { SND.play('bad'); toast(`還有 ${n} 顆沒擺`); return; }
+      (S.online ? netReady : beginBattle)();
+    };
+    pm.querySelector('.pm').onclick = (e) => { const b = e.target.closest('button'); if (!b || b.dataset.p === S.place) return; setPlace(b.dataset.p); };
+    const t = $('#tray'); if (t) t.onclick = (e) => {
+      const b = e.target.closest('button'); if (!b) return;
+      if (b.dataset.back) { const p = J.pieceAt(S.g, S.swapSel); S.g.board[p.at] = null; p.at = -1; S.swapSel = null; SND.play('pick'); setupPanel(); render(); return; }
+      S.swapSel = null; S.trayK = S.trayK === b.dataset.k ? null : b.dataset.k; if (S.trayK) SND.play('pick'); setupPanel(); render();
+    };
+    // 底部面板變高／變矮時，重算棋盤可捲動的範圍，最下面一排不會被擋住
+    const h = hudBot(); if (h !== S.lastHud) { S.lastHud = h; zoom(S.sc, true); scrollMe(); }
+  }
+  function setPlace(mode) {
+    S.place = mode; try { localStorage.setItem('jq-place', mode); } catch (e) {}
+    S.swapSel = null; S.trayK = null;
+    if (mode === 'manual') { for (const p of S.g.pieces) if (p.side === 0 && p.at >= 0) { S.g.board[p.at] = null; p.at = -1; } toast('棋盤清空了，從下面選棋子擺上去'); }
+    else { applyLayout(J.smartLayout(0, J.rng((Math.random() * 1e9) >>> 0))); toast('自動擺好了'); }
+    setupPanel(); render(); setTimeout(scrollMe, 0);
+  }
+  // 可以放的空位：選了待擺的棋子，或選了已擺好的棋子要搬到空位
+  function placeSpots() {
+    if (S.phase !== 'setup' || S.place !== 'manual') return [];
+    const k = S.trayK || (S.swapSel !== null ? J.pieceAt(S.g, S.swapSel).kind : null); if (!k) return [];
+    const out = []; for (let n = 0; n < S.g.board.length; n++) if (S.g.board[n] === null && J.canPlace(0, n, k)) out.push(n);
+    return out;
+  }
+  // 剩下的棋子自動擺：照合法位置隨機放，放不下就整盤重排
+  function fillRest() {
+    const left = S.g.pieces.filter((p) => p.side === 0 && p.at < 0); if (!left.length) return;
+    const R = J.rng((Math.random() * 1e9) >>> 0);
+    const order = ['軍旗', '地雷', '炸彈']; left.sort((a, b) => (order.indexOf(a.kind) + 1 || 9) - (order.indexOf(b.kind) + 1 || 9));
+    for (const p of left) {
+      const spots = []; for (let n = 0; n < S.g.board.length; n++) if (S.g.board[n] === null && J.canPlace(0, n, p.kind)) spots.push(n);
+      if (!spots.length) { toast('剩下的位置放不下，幫你整盤重排'); applyLayout(J.smartLayout(0, R)); S.trayK = null; setupPanel(); return; }
+      const n = spots[Math.floor(R() * spots.length)]; p.at = n; S.g.board[n] = p.id;
+    }
+    S.trayK = null; S.swapSel = null; SND.play('swap'); setupPanel(); render();
   }
   function applyLayout(L) {
-    for (const p of S.g.pieces) if (p.side === 0) S.g.board[p.at] = null;
+    for (const p of S.g.pieces) if (p.side === 0 && p.at >= 0) S.g.board[p.at] = null;
     const mine = S.g.pieces.filter((p) => p.side === 0); const used = new Set();
     for (const [n, k] of Object.entries(L)) { const p = mine.find((q) => q.kind === k && !used.has(q.id)); used.add(p.id); p.at = +n; S.g.board[+n] = p.id; }
     S.layout = L; S.swapSel = null; render();
   }
   function setupClick(n) {
-    const p = J.pieceAt(S.g, n); if (!p || p.side !== 0) return;
+    const p = J.pieceAt(S.g, n);
+    if (S.place === 'manual' && !p) { // 點到空位：放下待擺的棋子，或把選中的棋子搬過來
+      if (!placeSpots().includes(n)) return;
+      let q = null;
+      if (S.trayK) q = S.g.pieces.find((x) => x.side === 0 && x.at < 0 && x.kind === S.trayK);
+      else if (S.swapSel !== null) { q = J.pieceAt(S.g, S.swapSel); S.g.board[q.at] = null; S.swapSel = null; }
+      if (!q) return;
+      q.at = n; S.g.board[n] = q.id; SND.play('move');
+      if (S.trayK && !S.g.pieces.some((x) => x.side === 0 && x.at < 0 && x.kind === S.trayK)) S.trayK = null;
+      setupPanel(); render(); return;
+    }
+    if (!p || p.side !== 0) return;
+    if (S.trayK) S.trayK = null;
     const hint = () => { const m = $('#mest'); if (m) m.textContent = S.swapSel === null ? '點兩顆自己的棋子可以交換' : '亮起來的棋子可以跟它交換'; };
-    if (S.swapSel === null) { S.swapSel = n; SND.play('pick'); hint(); render(); return; }
-    if (S.swapSel === n) { S.swapSel = null; hint(); render(); return; }
+    const man = S.place === 'manual';
+    if (S.swapSel === null) { S.swapSel = n; SND.play('pick'); if (man) setupPanel(); else hint(); render(); return; }
+    if (S.swapSel === n) { S.swapSel = null; if (man) setupPanel(); else hint(); render(); return; }
     const a = J.pieceAt(S.g, S.swapSel), b = p;
     if (!J.canPlace(0, n, a.kind) || !J.canPlace(0, S.swapSel, b.kind)) {
       const k = !J.canPlace(0, n, a.kind) ? a.kind : b.kind;
       toast(k === '軍旗' ? '軍旗一定要放在大本營' : k === '地雷' ? '地雷只能放在最後兩排' : '炸彈不能放在第一排');
       S.swapSel = n; render(); return;
     }
-    if (a.kind === b.kind) { S.swapSel = null; hint(); render(); return; }
-    SND.play('swap'); const na = a.at, nb = b.at; a.at = nb; b.at = na; S.g.board[nb] = a.id; S.g.board[na] = b.id; S.swapSel = null; hint(); render();
+    if (a.kind === b.kind) { S.swapSel = null; if (man) setupPanel(); else hint(); render(); return; }
+    SND.play('swap'); const na = a.at, nb = b.at; a.at = nb; b.at = na; S.g.board[nb] = a.id; S.g.board[na] = b.id; S.swapSel = null; if (man) setupPanel(); else hint(); render();
   }
   function beginBattle() {
     const L = {}; for (const p of S.g.pieces) if (p.side === 0) L[p.at] = p.kind;
     const errs = J.setupProblems(0, L); if (errs.length) { toast(errs[0]); return; }
-    S.brain = S.online ? null : J.newBrain(S.g, 1); S.phase = 'play'; S.swapSel = null;
+    S.brain = S.online ? null : J.newBrain(S.g, 1); S.phase = 'play'; S.swapSel = null; S.trayK = null;
+    const pm = $('#pmode'); if (pm) { pm.remove(); S.lastHud = 0; zoom(S.sc, true); }
     $('#ctl').innerHTML = `<button id="rul">規則</button><button id="fal">陣亡</button><button id="quit">認輸</button>`;
     $('#rul').onclick = showRules; $('#fal').onclick = showFallen;
-    $('#quit').onclick = () => { if (S.busy) return; S.g.over = { winner: 1, why: 'quit' }; if (S.online) netPresence({ q: 1 }); endGame(); };
+    $('#quit').onclick = askQuit;
     SND.play('start');
     toast(S.g.turn === 0 ? '猜拳結果：你先走！' : S.online ? '猜拳結果：對手先走' : '猜拳結果：電腦先走', 2000);
     render();
@@ -374,12 +451,13 @@ ${sndBtn()}<div class="toast" id="toast"></div>
     const g = S.g; const layer = $('#layer'); if (!layer) return;
     const items = [];
     for (const p of g.pieces) {
-      if (!p.alive) continue;
+      if (!p.alive || p.at < 0) continue;
       const [x, y, s] = nodePos(p.at);
       const show = p.side === 0 || p.known;
       const { html, W, H } = blockHTML(p.kind, p.side, s, !show);
       const sel = (S.sel === p.at || S.swapSel === p.at);
-      const mark = '';
+      // 自己被踩過一次的地雷：標「再踩就爆」
+      const mark = p.kind === '地雷' && p.hits && (p.side === 0 || show) ? `<div class="mhit" style="font-size:${11 * s}px">再踩就爆</div>` : '';
       const flagLit = p.side === 1 && p.known && p.kind === '軍旗' ? ' flaglit' : '';
       let sw = '';
       if (S.phase === 'setup' && S.swapSel !== null && p.side === 0 && p.at !== S.swapSel) {
@@ -400,6 +478,10 @@ ${sndBtn()}<div class="toast" id="toast"></div>
       }
       marks += `<svg class="paths" width="390" height="${HC}" style="position:absolute;left:0;top:0;pointer-events:none;z-index:1999">${svg}</svg>`;
     }
+    for (const n of placeSpots()) {
+      const [x, y, s] = nodePos(n);
+      marks += `<div class="tg mv pl" data-n="${n}" style="left:${x - 28 * s}px;top:${y - 18 * s}px;width:${56 * s}px;height:${36 * s}px;z-index:2000"></div>`;
+    }
     for (const m of S.moves) {
       const [x, y, s] = nodePos(m.to);
       if (m.attack) marks += `<div class="tg atk" data-n="${m.to}" style="left:${x - 36 * s}px;top:${y - 62 * s}px;width:${72 * s}px;height:${74 * s}px;z-index:2000"><span>進攻</span></div>`;
@@ -407,11 +489,34 @@ ${sndBtn()}<div class="toast" id="toast"></div>
     }
     layer.innerHTML = marks + items.map((i) => i.html).join('');
     const alive = (side) => g.pieces.filter((p) => p.side === side && p.alive).length;
-    const ac = $('#aicnt'); if (ac) ac.innerHTML = `剩 ${alive(1)} 子`;
-    const me = $('#mest'); if (me && S.phase === 'play') me.textContent = `剩 ${alive(0)} 子・吃掉 ${S.stats.kill} 個`;
+    const ac = $('#aicnt'); if (ac && !S.clashing) ac.innerHTML = `剩 ${alive(1)} 子`;
+    const me = $('#mest'); if (me && S.phase === 'play' && !S.clashing) me.textContent = `剩 ${alive(0)} 子・吃掉 ${S.stats.kill} 個`;
     const tn = $('#turn'); if (tn && S.phase === 'play') { tn.textContent = g.over ? '結束' : g.turn === 0 ? '輪到你' : S.online ? '對手想…' : '電腦想…'; tn.className = 'turn' + (g.turn === 0 && !g.over ? ' my' : ''); }
     const ai = $('#aist'); if (ai && S.phase === 'play') ai.textContent = g.turn === 1 ? '思考中…' : '等你走';
     if ($('#ov2.on')) fallenBody();
+    // 交鋒動畫播放中不更新側欄（不然結果會先被看到）
+    const sd = $('#side'); if (sd && isDesk() && !S.clashing) sd.innerHTML = `<div class="sdh">陣亡名單</div>${fallenLists()}`;
+    const gl = $('#glog'); if (gl && isDesk() && !S.clashing) gl.innerHTML = battleLog();
+  }
+
+  // ---------- 認輸要再確認一次（很容易誤按） ----------
+  function closeQuit() { const o = $('#ov3'); if (o) { o.classList.remove('on', 'dim'); o.innerHTML = ''; } }
+  function askQuit() {
+    if (!S.g || S.g.over || S.phase !== 'play') return;
+    let o = $('#ov3'); if (!o) { o = document.createElement('div'); o.id = 'ov3'; o.className = 'ov ov3'; $('#app').appendChild(o); }
+    const what = S.online ? '對手會直接獲勝。' : S.mode === 'free' ? '這局會記一場輸。' : `這局會記一場輸，第 ${S.stage} 關要重新挑戰。`;
+    o.innerHTML = `<div class="rules qbox" role="dialog" aria-label="確定要認輸嗎"><div class="rh">確定要認輸嗎？</div>
+      <div class="rbody"><p>${what}</p></div>
+      <div class="rbtn"><button id="qyes" class="warn">確定認輸</button><button class="go" id="qno">繼續下</button></div></div>`;
+    o.classList.add('on', 'dim');
+    o.onclick = (e) => { if (e.target === o) closeQuit(); };
+    $('#qno').onclick = closeQuit;
+    $('#qyes').onclick = () => {
+      closeQuit();
+      if (!S.g || S.g.over) return;
+      if (S.busy) { toast('等這一步走完再認輸'); return; }
+      S.g.over = { winner: 1, why: 'quit' }; if (S.online) netPresence({ q: 1 }); endGame();
+    };
   }
 
   // ---------- 陣亡名單 ----------
@@ -421,8 +526,25 @@ ${sndBtn()}<div class="toast" id="toast"></div>
     o.classList.add('on', 'dim'); fallenBody();
     o.onclick = (e) => { if (e.target === o || e.target.id === 'fclose') { o.classList.remove('on', 'dim'); o.innerHTML = ''; } };
   }
-  function fallenBody() {
-    const o = $('#ov2'); if (!o || !S.g) return;
+  // 電腦版左側：最近的交鋒（只寫看得到的資訊）
+  function battleLog() {
+    const g = S.g; if (!g) return '';
+    const nm = (id) => { const p = g.pieces[id]; if (p.side === 0) return '你的' + (p.kind === '司令' ? '總司令' : p.kind); return p.known ? '敵方' + (p.kind === '司令' ? '總司令' : p.kind) : '敵方棋子'; };
+    const rows = g.log.filter((e) => e.attack).slice(-14).reverse().map((e) => {
+      const A = nm(e.attacker), D = nm(e.defender), mine = e.side === 0;
+      let t, c = '';
+      if (e.result === 'flag') { t = `${A} 拿下軍旗`; c = mine ? 'w' : 'l'; }
+      else if (e.mineHit && e.result === 'both') { t = `${A} 第二次踩到地雷，一起炸掉`; }
+      else if (e.mineHit) { t = `${A} 踩到地雷陣亡`; c = mine ? 'l' : 'w'; }
+      else if (e.result === 'a') { t = `${A} 吃掉 ${D}`; c = mine ? 'w' : 'l'; }
+      else if (e.result === 'd') { t = `${A} 撞上 ${D}，陣亡`; c = mine ? 'l' : 'w'; }
+      else t = `${A} 和 ${D} 同歸於盡`;
+      return `<li class="${c}"><span>第 ${e.ply + 1} 步</span>${t}</li>`;
+    });
+    return `<div class="sdh">最近的交鋒</div>${rows.length ? `<ol>${rows.join('')}</ol>` : '<p class="fn">還沒有交手</p>'}`;
+  }
+  function fallenLists() {
+    if (!S.g) return '';
     const dead = (side) => S.g.pieces.filter((p) => p.side === side && !p.alive);
     const tiles = (list, side) => {
       const c = {}; for (const p of list) c[p.kind] = (c[p.kind] || 0) + 1;
@@ -430,13 +552,15 @@ ${sndBtn()}<div class="toast" id="toast"></div>
     };
     const mine = dead(0), theirs = dead(1), seen = theirs.filter((p) => p.known), unseen = theirs.length - seen.length;
     const opp = S.online ? '對手' : '電腦';
-    o.innerHTML = `<div class="rules fal"><div class="rh">陣亡名單</div><div class="rbody">
-      <h4>我方陣亡・${mine.length} 顆</h4>
+    return `<h4>我方陣亡・${mine.length} 顆</h4>
       <div class="fg">${mine.length ? tiles(mine, 0) : '<p class="fn">還沒有損失</p>'}</div>
       <h4>${opp}陣亡・${theirs.length} 顆</h4>
       <div class="fg">${tiles(seen, 1)}${unseen ? `<div class="ft">${blockHTML('排長', 1, .82, true).html}<i>×${unseen}</i></div>` : ''}${theirs.length ? '' : '<p class="fn">還沒有吃到</p>'}</div>
-      ${unseen ? `<p class="fn">${S.g.reveal ? '同歸於盡時不一定看得到對方是什麼棋，' : '裁判模式不公開被吃掉的是什麼棋，'}蓋著的有 ${unseen} 顆。</p>` : ''}
-      </div><button class="go" id="fclose">知道了</button></div>`;
+      ${unseen ? `<p class="fn">${S.g.reveal ? '同歸於盡時不一定看得到對方是什麼棋，' : '裁判模式不公開被吃掉的是什麼棋，'}蓋著的有 ${unseen} 顆。</p>` : ''}`;
+  }
+  function fallenBody() {
+    const o = $('#ov2'); if (!o || !S.g) return;
+    o.innerHTML = `<div class="rules fal"><div class="rh">陣亡名單</div><div class="rbody">${fallenLists()}</div><button class="go" id="fclose">知道了</button></div>`;
   }
 
   // ---------- 點棋盤 ----------
@@ -499,8 +623,8 @@ ${sndBtn()}<div class="toast" id="toast"></div>
     S.last = { from: m.from, to: m.to };
     if (!m.attack) { SND.play('move'); render(); await wait(80); return; }
     // 先把攻擊的棋子滑到對方旁邊
-    render();
-    await clashAnim(ev, a, d, before);
+    S.clashing = true; render();
+    try { await clashAnim(ev, a, d, before); } finally { S.clashing = false; }
     if (ev.result === 'a') (a.side === 0 ? S.stats.kill++ : S.stats.lost++);
     if (ev.result === 'd') (a.side === 0 ? S.stats.lost++ : S.stats.kill++);
     if (ev.result === 'both') { S.stats.kill++; S.stats.lost++; }
@@ -555,7 +679,7 @@ ${sndBtn()}<div class="toast" id="toast"></div>
     SND.play(bombIn || mineHit ? 'boom' : dig ? 'dig' : (en.kind === '軍旗' || my.kind === '軍旗') ? 'flagc' : 'hit');
     if (bombIn) { C.classList.add('boomon'); C.querySelector('.word').textContent = '轟！'; }
     else if (dig) { C.classList.add('cloudon'); C.querySelector('.word').textContent = '挖！挖！'; }
-    else if (mineHit) { C.classList.add('boomon'); C.querySelector('.word').textContent = '踩到地雷！'; }
+    else if (mineHit) { C.classList.add('boomon'); C.querySelector('.word').textContent = tie ? '地雷爆了！' : '踩到地雷！'; }
     else if (en.kind === '軍旗' || my.kind === '軍旗') { C.classList.add('cloudon'); C.querySelector('.word').textContent = '奪旗！'; }
     else { C.classList.add('cloudon'); C.querySelector('.word').textContent = '砰！啪！'; }
     await step(900);
@@ -573,7 +697,8 @@ ${sndBtn()}<div class="toast" id="toast"></div>
     if (res === 'flag') msg = a.side === 0 ? '奪下敵方軍旗！' : '你的軍旗被拿走了…';
     else if (bombIn) { msg = '炸彈轟！兩個都沒了'; sub = a.side === 0 && a.kind === '炸彈' ? `換掉了對方的${showEn ? enName(en.kind) : '一顆棋子'}` : `你的${myN}被炸掉了`; }
     else if (dig) msg = a.side === 0 ? '工兵拆掉地雷了！' : '你的地雷被工兵拆掉了';
-    else if (mineHit) msg = a.side === 0 ? `你的${myN}踩到地雷了` : `敵人踩到你的地雷！`;
+    else if (mineHit && tie) { msg = '地雷爆炸，同歸於盡'; sub = a.side === 0 ? `你的${myN}把地雷踩爆了（第二次被踩）` : '你的地雷擋了第二次，爆掉了'; }
+    else if (mineHit) { msg = a.side === 0 ? `你的${myN}踩到地雷了` : `敵人踩到你的地雷！`; sub = '地雷還在，再被踩一次就會爆'; }
     else if (tie) { msg = '一樣大，同歸於盡'; }
     else if (myWin) { msg = `你的${myN}打贏了！`; sub = showEn ? `${myN} 比 ${enName(en.kind)} 大` : `對方比${myN}小（裁判模式不公開）`; }
     else { msg = `你的${myN}被打倒了`; sub = showEn ? `${enName(en.kind)} 比 ${myN} 大` : `對方比${myN}大（裁判模式不公開）`; }
@@ -586,7 +711,7 @@ ${sndBtn()}<div class="toast" id="toast"></div>
   // ---------- 結束 ----------
   function endGame() {
     // 一局只結束一次（連線時結束會更新自己的狀態，對方/自己的回音不能再觸發一次）
-    if (!S.g || S.g.ended) return; S.g.ended = true;
+    if (!S.g || S.g.ended) return; S.g.ended = true; closeQuit();
     render();
     const g = S.g, w = g.over.winner;
     const why = { flag: w === 0 ? '你奪下了敵方軍旗' : '你的軍旗被奪走了', nomove: w === 0 ? '對方已經沒有棋子可以走' : '你已經沒有棋子可以走', quiet: '雙方 80 步都沒有交手', long: '下太久了', stuck: '雙方都不能動', quit: '你認輸了', oquit: '對手認輸了', gone: '對手離開了' }[g.over.why];
@@ -718,6 +843,7 @@ ${sndBtn()}<div class="toast" id="toast"></div>
     const o = S.online; const L = {}; for (const p of S.g.pieces) if (p.side === 0) L[p.at] = p.kind;
     const errs = J.setupProblems(0, L); if (errs.length) { toast(errs[0]); return; }
     o.myL = L; netPresence({ L: encL(L) });
+    S.trayK = null; const pm = $('#pmode'); if (pm) { pm.remove(); S.lastHud = 0; zoom(S.sc, true); }
     $('#ctl').innerHTML = `<button id="rul">規則</button>`; $('#rul').onclick = showRules;
     $('#mest').textContent = o.oppL ? '' : '等對手排好…'; S.swapSel = null; render();
     maybeStart();
@@ -754,7 +880,7 @@ ${sndBtn()}<div class="toast" id="toast"></div>
     ov.innerHTML = `<div class="rules"><div class="rh">遊戲規則</div><div class="rbody">
       <h4>目標</h4><p>奪下對方的<b>軍旗</b>就贏。對方所有能動的棋子都被吃光（剩下的都動不了），也算你贏。</p>
       <h4>棋子大小</h4><p>總司令 &gt; 軍長 &gt; 師長 &gt; 旅長 &gt; 團長 &gt; 營長 &gt; 連長 &gt; 排長 &gt; 工兵。大的吃小的，<b>一樣大就同歸於盡</b>。每方 25 顆。</p>
-      <h4>特殊棋子</h4><p><b>炸彈</b>：碰到任何棋子都一起消失，也可以炸掉地雷、拿下軍旗。<br><b>地雷</b>：不能動。除了工兵，誰踩到誰陣亡（地雷還在）；工兵可以把地雷挖掉。<br><b>軍旗</b>：不能動，被任何棋子碰到就輸了。<br><b>總司令</b>陣亡時，軍旗位置要亮給對方看。</p>
+      <h4>特殊棋子</h4><p><b>炸彈</b>：碰到任何棋子都一起消失，也可以炸掉地雷、拿下軍旗。<br><b>地雷</b>：不能動。第一次被踩到，踩的棋子陣亡、地雷留著；第二次再被踩到，地雷就爆炸，跟踩的棋子同歸於盡。工兵可以直接把地雷挖掉。<br><b>軍旗</b>：不能動，被任何棋子碰到就輸了。<br><b>總司令</b>陣亡時，軍旗位置要亮給對方看。</p>
       <h4>怎麼走</h4><p>一次走一顆。<b>公路</b>（細線）一次只能走一格。${S.rail === 'three' ? '<b>鐵路</b>（粗的軌道）最多走三步，可以穿過自己的棋子，不能穿過敵人；<b>工兵</b>在鐵路上可以轉彎（也是最多三步）。' : '<b>鐵路</b>（粗的軌道）沒被擋住就可以沿直線一直走，不能跳過任何棋子；只有<b>工兵</b>在鐵路上可以轉彎。'}山界只有左、中、右三個地方能過。選棋子時，虛線就是它會走的路。</p>
       <h4>行營和大本營</h4><p><b>行營</b>（有帳篷的圓圈）是安全區，裡面的棋子不能被攻擊，可以斜著進出。<b>大本營</b>裡的棋子不能再移動。</p>
       <h4>佈陣</h4><p>軍旗一定放在大本營；地雷只能放最後兩排；炸彈不能放第一排；行營一開始要空著。</p>
@@ -769,6 +895,16 @@ ${sndBtn()}<div class="toast" id="toast"></div>
   // ---------- 大螢幕等比放大（iPad、電腦）：手機版不變 ----------
   function fitApp() {
     const app = $('#app'); if (!app) return;
+    const desk = !!$('#vp') && innerWidth >= 960 && innerWidth / innerHeight >= 1.2 && innerHeight >= 560;
+    const was = isDesk();
+    document.documentElement.classList.toggle('desk', desk);
+    if (desk) {
+      document.documentElement.style.setProperty('--k', 1);
+      app.style.transform = ''; app.style.height = ''; app.style.width = '';
+      if (!was && S.g) { zoom(fitW(), true); render(); }
+      return;
+    }
+    if (was && S.g && $('#vp')) { setTimeout(() => { zoom(fitW(), true); scrollMe(); render(); }, 0); }
     let k = Math.min(innerWidth / 440, innerHeight / 740);
     if (!(k >= 1.1)) k = 1; k = Math.min(k, 2.2);
     document.documentElement.style.setProperty('--k', k);
@@ -777,8 +913,9 @@ ${sndBtn()}<div class="toast" id="toast"></div>
     app.style.transformOrigin = 'top center'; app.style.transform = `scale(${k})`;
   }
   fitApp(); addEventListener('resize', fitApp);
+  new MutationObserver(fitApp).observe($('#app'), { childList: true }); // 換畫面時重新判斷
 
   // 測試用
-  window.__jq = { S, J, render, showFallen, stageScreen, startScreen, humanMove: (m) => humanMove(m), setupGame, beginBattle, lobby, endGame, showRecord, SND };
+  window.__jq = { S, J, render, setupPanel, fillRest, showFallen, stageScreen, startScreen, humanMove: (m) => humanMove(m), setupGame, beginBattle, lobby, endGame, showRecord, SND };
   try { if (window.JQ_SITE && new URLSearchParams(location.search).get('r')) lobby(); else startScreen(); } catch (e) { startScreen(); }
 })();

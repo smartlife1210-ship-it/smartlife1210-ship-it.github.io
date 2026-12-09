@@ -1,6 +1,0 @@
-<!doctype html><meta charset="utf-8"><script>
-addEventListener('message',async e=>{const d=e.data||{};if(d.op!=='get')return;
- try{const r=await fetch(d.url);const b=await r.arrayBuffer();e.source.postMessage({op:'file',id:d.id,name:d.name,buf:b,type:'video/mp4'},e.origin,[b]);}
- catch(err){e.source.postMessage({op:'err',id:d.id,msg:String(err)},e.origin);}});
-parent.postMessage({op:'ready'},'*');
-</script>

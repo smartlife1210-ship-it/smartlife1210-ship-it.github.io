@@ -348,10 +348,12 @@ ${sndBtn()}<div class="toast" id="toast"></div>
   }
   // 底部面板擋住的高度；棋盤最下面一排（我方後排）的位置
   // 電腦版：寬螢幕、橫的，而且在棋盤畫面（選單頁還是用放大的直式）
+  // 電腦版只把「有棋子的範圍」塞進畫面高度（上面的城堡、下面的空地可以捲動看），棋子也放大一點
+  const DESK_TOP = 87, DESK_H = 860, DESK_PS = 1.15;
   const isDesk = () => document.documentElement.classList.contains('desk');
   const hudBot = () => { if (isDesk()) return 0; const h = document.querySelector('.hud.bot'); return h ? h.offsetHeight - 30 : 150; };
   const myBottom = () => nodePos(J.N ? J.N - 1 : 59)[1] + 34;
-  const fitW = () => { const vp = $('#vp'); if (!vp) return 1; if (isDesk()) return Math.max(.5, Math.min(vp.clientWidth / 390, (vp.clientHeight - 24) / HC)); return Math.min(1, vp.clientWidth / 390); };
+  const fitW = () => { const vp = $('#vp'); if (!vp) return 1; if (isDesk()) return Math.max(.5, Math.min(vp.clientWidth / 390, (vp.clientHeight - 16) / DESK_H)); return Math.min(1, vp.clientWidth / 390); };
   function zoom(sc, keep) {
     const vp = $('#vp'); const oldSc = S.sc; sc = Math.max(.5, Math.min(1.9, sc));
     // 以「底部面板上緣」為定點縮放，最下面一排不會跑掉
@@ -361,7 +363,7 @@ ${sndBtn()}<div class="toast" id="toast"></div>
     $('#sizer').style.width = 390 * sc + 'px'; $('#sizer').style.height = (HC * sc + hudBot()) + 'px';
     if (!keep) { vp.scrollLeft = cx * sc / oldSc - ax; vp.scrollTop = Math.min(cy * sc / oldSc - ay, myBottom() * sc - ay); }
   }
-  function scrollMe() { const vp = $('#vp'); vp.scrollTop = myBottom() * S.sc - (vp.clientHeight - hudBot()); vp.scrollLeft = (390 * S.sc - vp.clientWidth) / 2; }
+  function scrollMe() { const vp = $('#vp'); if (isDesk()) { vp.scrollTop = DESK_TOP * S.sc - 8; vp.scrollLeft = (390 * S.sc - vp.clientWidth) / 2; return; } vp.scrollTop = myBottom() * S.sc - (vp.clientHeight - hudBot()); vp.scrollLeft = (390 * S.sc - vp.clientWidth) / 2; }
   function pinch(el) {
     let d0 = 0, s0 = 1;
     el.addEventListener('touchstart', (e) => { if (e.touches.length === 2) { d0 = Math.hypot(e.touches[0].clientX - e.touches[1].clientX, e.touches[0].clientY - e.touches[1].clientY); s0 = S.sc; } }, { passive: true });
@@ -504,7 +506,7 @@ ${sndBtn()}<div class="toast" id="toast"></div>
       if (!p.alive || p.at < 0) continue;
       const [x, y, s] = nodePos(p.at);
       const show = p.side === 0 || p.known;
-      const { html, W, H } = blockHTML(p.kind, p.side, s, !show);
+      const { html, W, H } = blockHTML(p.kind, p.side, isDesk() ? s * DESK_PS : s, !show);
       const sel = (S.sel === p.at || S.swapSel === p.at);
       // 自己被踩過一次的地雷：標「再踩就爆」
       const mark = p.kind === '地雷' && p.hits && (p.side === 0 || show) ? `<div class="mhit" style="font-size:${11 * s}px">再踩就爆</div>` : '';
@@ -996,7 +998,7 @@ ${sndBtn()}<div class="toast" id="toast"></div>
     if (desk) {
       document.documentElement.style.setProperty('--k', 1);
       app.style.transform = ''; app.style.height = ''; app.style.width = '';
-      if (!was && S.g) { zoom(fitW(), true); render(); }
+      if (!was && S.g) { zoom(fitW(), true); render(); scrollMe(); }
       return;
     }
     if (was && S.g && $('#vp')) { setTimeout(() => { zoom(fitW(), true); scrollMe(); render(); }, 0); }

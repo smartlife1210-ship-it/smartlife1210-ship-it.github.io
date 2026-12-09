@@ -55,6 +55,9 @@ function page(c) {
     const d = Math.round((dt(nx.d) - today) / 864e5);
     nextBox = `<div class="nextbox"><small>下一步</small><b>${T[nx.t]}</b> ${fmtDY(nx)}${isEst(nx) ? '<span class="tag est">預估</span>' : (d >= 0 ? `<span class="tag or" data-cd="${nx.d}">${d === 0 ? '今天' : '還有 ' + d + ' 天'}</span>` : '')}${nx.note ? `<div class="nt">${esc(nx.note)}</div>` : ''}</div>`;
   } else nextBox = `<div class="nextbox done"><small>狀態</small><b>本屆已結束</b>，下一屆資訊公布後會更新。</div>`;
+  const shUrl = 'https://smartlife1210-ship-it.github.io/math/' + c.id + '/';
+  const shText = c.name + (nx ? '｜' + T[nx.t] + ' ' + fmtDY(nx) + (isEst(nx) ? '（預估）' : '') : '｜完整時程');
+  const shareRow = `<div class="share"><a class="sh line" href="https://line.me/R/share?text=${encodeURIComponent(shText + '\n' + shUrl)}" target="_blank" rel="noopener" data-shl="${c.id}">傳到 LINE</a><button class="sh" data-shcp="${c.id}" data-t="${esc(shText)}" data-u="${shUrl}">分享／複製連結</button></div><div class="shmsg" data-shm></div>`;
   const rel = related(c);
   return `<!DOCTYPE html>
 <html lang="zh-Hant">
@@ -99,6 +102,7 @@ h1{font-size:26px;line-height:1.35;margin:0 0 8px;font-weight:900}
 <div class="org">${esc(c.org)}　<span class="tag ${st[1]}">${st[0]}${c.statusNote ? '：' + esc(c.statusNote) : ''}</span></div>
 <p class="sum">${esc(desc.replace('完整時程、比賽關卡與官方簡章連結一頁看完。', ''))}</p>
 ${nextBox}
+${shareRow}
 <div class="facts">
  <div class="fact"><small>適合年級</small><div>${esc(c.gradeText)}</div></div>
  <div class="fact"><small>跨年級</small><div>${esc(c.cross || '以簡章為準')}</div></div>
@@ -117,6 +121,11 @@ ${nextBox}
 ${rel.length ? `<h2 class="h4">同年級接下來的比賽</h2><div class="rel">${rel.map(({x,n})=>`<a href="../${x.id}/">${esc(short(x))}<span>${T[n.t]} ${fmtDY(n)}</span></a>`).join('')}</div>` : ''}
 <footer>數競通｜台灣國小到高中數學競賽一覽。資料整理自各主辦單位官方簡章與公告。</footer>
 </main>
+<script>function gcE(p){try{window.goatcounter&&window.goatcounter.count&&window.goatcounter.count({path:p,title:'分享',event:true})}catch(_){}}
+document.addEventListener('click',function(e){var l=e.target.closest('[data-shl]');if(l){gcE('share-line-'+l.dataset.shl);return}
+var b=e.target.closest('[data-shcp]');if(!b)return;var t=b.dataset.t,u=b.dataset.u,m=document.querySelector('[data-shm]');gcE('share-'+b.dataset.shcp);
+function cp(){if(navigator.clipboard){navigator.clipboard.writeText(t+String.fromCharCode(10)+u).then(function(){m.textContent='已複製連結，可以貼到 LINE 或臉書'},function(){m.textContent='請長按複製：'+u})}else m.textContent='請長按複製：'+u}
+if(navigator.share){navigator.share({title:document.title,text:t,url:u}).catch(function(err){if(!err||err.name!=='AbortError')cp()});return}cp()});</script>
 <script>(function(){var t=new Date();t.setHours(0,0,0,0);document.querySelectorAll('[data-cd]').forEach(function(el){var p=el.dataset.cd.split('-').map(Number),n=Math.round((new Date(p[0],p[1]-1,p[2])-t)/864e5);if(n<0)el.remove();else el.textContent=n===0?'今天':'還有 '+n+' 天'})})();
 if(/github\\.io$/.test(location.hostname)){var s=document.createElement('script');s.async=true;s.src='https://gc.zgo.at/count.js';s.dataset.goatcounter='https://shujingtong.goatcounter.com/count';document.body.appendChild(s)}</script>
 </body>

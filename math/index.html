@@ -158,6 +158,13 @@ footer{margin-top:28px;padding-top:16px;border-top:1px solid var(--line);font-si
 .rs{display:flex;flex-wrap:wrap;gap:6px}
 .rs button{min-height:38px;padding:0 12px;border-radius:19px;border:1px solid var(--line);background:transparent;color:#c3cadb;font-size:14px}
 .rs button.on{background:var(--or);border-color:var(--or);color:#0b111d;font-weight:700}
+.share{display:flex;gap:8px;margin:12px 0 4px}
+.sh{flex:1;display:flex;align-items:center;justify-content:center;gap:6px;height:42px;border-radius:12px;border:1px solid var(--line);background:var(--card2);color:var(--text);font-weight:700;font-size:14px;text-decoration:none;cursor:pointer;font-family:inherit}
+.sh.line{background:#06C755;border-color:#06C755;color:#fff}
+.sh:hover{filter:brightness(1.08)}
+.shmsg{font-size:12px;color:var(--ok,#7fd3a0);min-height:16px;text-align:center}
+.fshare{margin:4px 0 10px;max-width:420px}
+.fshare .t{font-size:13px;color:var(--mut);margin-bottom:2px}
 .reportbtn{display:flex;width:100%;justify-content:center;align-items:center;gap:6px;height:48px;margin-top:16px;border-radius:12px;border:1px solid #5a2328;background:var(--redbg);color:#ffd0d0;font-size:15px;font-weight:700}
 .addmore{margin-top:10px;display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;background:var(--card);border:1px dashed var(--line);border-radius:16px;padding:14px 16px;font-size:14px;color:var(--mut)}
 .dlg .acts{display:flex;gap:8px;margin-top:14px;justify-content:flex-end;flex-wrap:wrap}
@@ -275,6 +282,7 @@ footer{margin-top:28px;padding-top:16px;border-top:1px solid var(--line);font-si
 <main id="view"></main>
 
 <footer>
+  <div class="fshare"><div class="t">覺得有用？傳給其他家長或班群</div><div class="share"><a class="sh line" id="fsLine" target="_blank" rel="noopener" data-shl="">傳到 LINE</a><button class="sh" data-shcp="">分享／複製連結</button></div><div class="shmsg" data-shm=""></div></div>
   標「預估」的日期依上一屆推估，官方尚未公布；難度僅供參考，非官方分級。
   <div class="views" id="views" hidden></div>
 </footer>
@@ -304,13 +312,13 @@ footer{margin-top:28px;padding-top:16px;border-top:1px solid var(--line);font-si
 </div>
 
 <script>
-// 資料整理日：2026-12-01。status: verified=本屆簡章已查證；partial=部分查證；reference=依上屆推估
+// 資料整理日：2026-12-09。status: verified=本屆簡章已查證；partial=部分查證；reference=依上屆推估
 // 事件 d: 'YYYY-MM-DD' 為確定日期；'YYYY-MM' 且 est:true 為依上屆推估的月份
-const ASOF = '2026-12-01';
+const ASOF = '2026-12-09';
 const COMPS = [
   {"id":"wmi","abroad":"日本大阪","name":"WMI 世界數學邀請賽 臺灣選拔賽","org":"中華數學協會（WMI 國際組委會授權）","scope":"國際","format":"個人","gmin":0,"gmax":12,"gradeText":"幼兒園～高三","cross":"","lang":"中文","diff":3,"fee":"1,000 元","feeNote":"學校特約考場（50 人以上）上屆為 750 元","elig":"全國公私立幼兒園、國小、國中、高中職在學生。","season":"2027","status":"verified","stages":[{"n":"臺灣選拔賽","w":"2027/1/3（日）上午兩試","p":"全台 13 考區"},{"n":"國際總決賽","w":"2027/7/10–14","p":"日本大阪"}],"events":[{"t":"reg_open","d":"2026-08-21"},{"t":"reg_close","d":"2026-12-01","note":"網路或紙本報名截止"},{"t":"verify","d":"2026-12-08","note":"上網確認報名資料"},{"t":"ticket","d":"2026-12-24","note":"14:00 後於報名系統查詢、列印准考證"},{"t":"exam","d":"2027-01-03","note":"10:00–10:40 第一試、10:50–11:30 第二試，單選題"},{"t":"result","d":"2027-02-03","note":"16:00 後查詢成績、排名與獎項"},{"t":"award","d":"2027-02-22","note":"起陸續平信寄發獎項"},{"t":"final","d":"2027-07-10","end":"2027-07-14","note":"國際總決賽在日本大阪，金銀銅獎可受邀參加"}],"links":[{"t":"2027 活動計畫書","u":"https://www.gtes.tp.edu.tw/uploads/1788424157010KZxUxS4Y.pdf"},{"t":"報名系統","u":"https://www.vipolpcs.com/"},{"t":"中華數學協會 FB：2027 總決賽地點公告","u":"https://www.facebook.com/tmo.com.tw/posts/1549755770516125/"}]},
   {"id":"imc","abroad":"新加坡（上屆）","name":"IMC 國際數學競賽（第 23 屆）","org":"IMC 國際數學競賽中華台北秘書處","scope":"國際","format":"個人","gmin":1,"gmax":11,"gradeText":"國小一年級～高二","cross":"可跨年級報考","lang":"中文；國小三年級起含 10–20% 英文題","diff":3,"fee":"800 元","feeNote":"報名送一本歷屆試題本","elig":"各縣市國小至高二在校生，分年級競賽。","season":"2026–27","status":"verified","stages":[{"n":"台灣區初賽","w":"2026/11/29 上午","p":"全台考場"},{"n":"複賽","w":"約 2027 年 4 月","p":"各年級前 60%"},{"n":"菁英培訓營","w":"約 2027 年 7 月初","p":"複賽前 30% 擇優"},{"n":"國際賽","w":"約 2027 年 7 月","p":"海外（2026 年在新加坡）"}],"events":[{"t":"reg_open","d":"2026-10-02"},{"t":"reg_close","d":"2026-11-03","note":"網路報名截止（團體報名處至 11/4）"},{"t":"other","d":"2026-11-04","note":"繳費截止"},{"t":"ticket","d":"2026-11-18","end":"2026-11-29","note":"准考證列印（報名系統）"},{"t":"exam","d":"2026-11-29","note":"初賽 10:30–11:30"},{"t":"result","d":"2026-12-28","note":"初賽成績查詢 12/28 14:00 起開放（報名系統）"},{"t":"exam","d":"2027-04","est":true,"note":"複賽（前 60% 晉級）"},{"t":"train","d":"2027-07","est":true,"note":"菁英培訓營"},{"t":"final","d":"2027-07","est":true,"note":"國際賽"}],"links":[{"t":"初賽活動簡章","u":"https://imcct.net/news1-616-lang1.html"},{"t":"IMC 中華台北官網","u":"https://imcct.net/cms1-4-lang1.html"},{"t":"報名／成績查詢系統","u":"https://webreg.com.tw/imc/register/event/KTDt4t"}]},
-  {"id":"kc","name":"卓越盃 全國素養競賽（數學）","org":"康軒文教基金會","scope":"國內","format":"個人","gmin":1,"gmax":7,"gradeText":"國小一年級～國一","cross":"","lang":"中文","diff":2,"fee":"800 元（數學）","feeNote":"加閱讀 1,300 元；再加自然 1,800 元（閱讀、自然不可單獨報）","elig":"國小一年級至國中一年級學生。","season":"2026","status":"verified","stages":[{"n":"全國競賽（一階段）","w":"2026/11/15","p":"全台各考場"}],"events":[{"t":"reg_open","d":"2026-06-01"},{"t":"reg_close","d":"2026-10-01"},{"t":"ticket","d":"2026-11-09","note":"11:00 公布考場、試場與准考證（不寄紙本）"},{"t":"exam","d":"2026-11-15"},{"t":"other","d":"2026-11-18","note":"試題與解答公布"},{"t":"result","d":"2026-12-09","note":"個人成績公布，12/14 16:00 前可申請複查"},{"t":"result","d":"2026-12-24","note":"正式成績與得獎公布"},{"t":"award","d":"2027-01-09","note":"頒獎典禮"},{"t":"award","d":"2027-01-30","note":"成績單、獎狀（牌）寄送完成"}],"links":[{"t":"競賽時程（官網）","u":"http://www.kc-test.com.tw/contest/2_hJInS000f0iE00/Guide/Schedule"},{"t":"報名費用（官網）","u":"http://www.kc-test.com.tw/contest/2_hJInS000f0iE00/Guide/Fee"}]},
+  {"id":"kc","name":"卓越盃 全國素養競賽（數學）","org":"康軒文教基金會","scope":"國內","format":"個人","gmin":1,"gmax":7,"gradeText":"國小一年級～國一","cross":"","lang":"中文","diff":2,"fee":"800 元（數學）","feeNote":"加閱讀 1,300 元；再加自然 1,800 元（閱讀、自然不可單獨報）","elig":"國小一年級至國中一年級學生。","season":"2026","status":"verified","stages":[{"n":"全國競賽（一階段）","w":"2026/11/15","p":"全台各考場"}],"events":[{"t":"reg_open","d":"2026-06-01"},{"t":"reg_close","d":"2026-10-01"},{"t":"ticket","d":"2026-11-09","note":"11:00 公布考場、試場與准考證（不寄紙本）"},{"t":"exam","d":"2026-11-15"},{"t":"other","d":"2026-11-18","note":"試題與解答公布"},{"t":"result","d":"2026-12-09","note":"12/9 11:00 起開放個人成績查詢，12/14 16:00 前可申請複查"},{"t":"result","d":"2026-12-24","note":"正式成績與得獎公布"},{"t":"award","d":"2027-01-09","note":"頒獎典禮"},{"t":"award","d":"2027-01-30","note":"成績單、獎狀（牌）寄送完成"}],"links":[{"t":"競賽時程（官網）","u":"http://www.kc-test.com.tw/contest/2_hJInS000f0iE00/Guide/Schedule"},{"t":"報名費用（官網）","u":"http://www.kc-test.com.tw/contest/2_hJInS000f0iE00/Guide/Fee"}]},
   {"id":"apmops","abroad":"新加坡","name":"小學數學奧林匹亞（APMOPS 選拔）第 26 屆","org":"南山學園教育基金會（新北市南山高中）","scope":"國際","format":"個人","gmin":5,"gmax":6,"gradeText":"國小五、六年級","cross":"中低年級亦可報名","crossBelow":true,"lang":"初賽中文；決賽為新加坡 APMOPS 試題","diff":4,"fee":"700 元","feeNote":"第一階段培訓另收 4,800 元；赴新加坡費用另計","elig":"國小五、六年級學生（中低年級亦可）。","season":"2026–27","status":"verified","stages":[{"n":"初賽","w":"2026/11/8","p":"新北市南山高中"},{"n":"決賽","w":"2027/4/17 下午","p":"南山高中（亞太同步）"},{"n":"APMOPS 邀請賽","w":"2027/5/27–30","p":"新加坡華僑中學（白金牌）"}],"events":[{"t":"reg_close","d":"2026-10-26","note":"網路報名"},{"t":"exam","d":"2026-11-08","note":"初賽 9:00–11:00"},{"t":"train","d":"2026-12-12","end":"2027-03-27","note":"第一階段培訓 8 次"},{"t":"exam","d":"2027-04-17","note":"決賽"},{"t":"train","d":"2027-04","est":true,"note":"第二階段集訓（4 月底～5 月底，北教大）"},{"t":"final","d":"2027-05-27","end":"2027-05-30","note":"新加坡 APMOPS 邀請賽"}],"links":[{"t":"2027 簡章","u":"https://gyes.chc.edu.tw/storage/074647/posts/5510/files/0813-海報_附件.pdf"},{"t":"南山中學","u":"http://www.nssh.ntpc.edu.tw"}]},
   {"id":"olpct","name":"全國奧林匹克數學團體競賽（第 64 屆）","org":"中華數學協會、奧林匹克資優教育基金會","scope":"國內","format":"團體 4 人","gmin":3,"gmax":12,"gradeText":"國小中年級～高中（M/U/I/A 四組）","cross":"可跳級、不可降級；隊伍以隊內最高年級分組","lang":"中文","diff":3,"fee":"3,600 元／隊","feeNote":"","elig":"4 人一隊，可跨校、跨年級組隊。","season":"2026","status":"verified","stages":[{"n":"團體賽（一階段）","w":"2026/11/22 下午","p":"台北、桃園、新竹、台中、嘉義、台南、高雄、花蓮"}],"events":[{"t":"reg_open","d":"2026-09-01"},{"t":"reg_close","d":"2026-10-07"},{"t":"ticket","d":"2026-11-12","note":"14:00 起查詢准考證、隊伍編號"},{"t":"exam","d":"2026-11-22","note":"13:00 報到"},{"t":"other","d":"2026-12-07","note":"答案公布"},{"t":"result","d":"2026-12-23","note":"14:00 成績與獎項公布"},{"t":"award","d":"2027-01-11","note":"起陸續掛號寄送獎項"}],"links":[{"t":"活動計畫書","u":"https://www.chps.tp.edu.tw/uploads/1788160469401KepeJC1o.pdf"}]},
   {"id":"trmle","name":"TRML 國小數學競賽（第六屆，原 ELMC）","org":"九九文教基金會","scope":"國內","format":"團體 3 人","gmin":1,"gmax":6,"gradeText":"國小六年級（含）以下","cross":"","lang":"中文","diff":3,"fee":"2,400 元／隊","feeNote":"每人 800 元；需 1 位試務人員","elig":"3 名隊員＋試務人員（可由指導老師兼任）。","season":"2026–27","status":"verified","stages":[{"n":"地區預賽","w":"2026/10/4 下午","p":"台北、台中、高雄＋縣市合作考區"},{"n":"全國決賽","w":"2027/1/16 下午","p":"台北（受邀隊伍）"}],"events":[{"t":"reg_open","d":"2026-06-05","note":"第一階段 6/5–6/18"},{"t":"reg_close","d":"2026-09-18","note":"第二階段截止（額滿提前）"},{"t":"site","d":"2026-09-24","note":"考場、隊伍代號上網查詢（不發准考證）"},{"t":"exam","d":"2026-10-04","note":"地區預賽"},{"t":"result","d":"2026-10-20","note":"成績查詢"},{"t":"result","d":"2026-10-30","note":"得獎名單"},{"t":"final","d":"2027-01-16","note":"全國決賽（受邀）"}],"links":[{"t":"競賽計畫書","u":"https://www.clps.ptc.edu.tw/uploads/1788400520608XPID4DBj.PDF"},{"t":"九九文教基金會","u":"https://www.99cef.org.tw"}]},
@@ -488,6 +496,7 @@ function openDetail(id){
   const nx=nextEv(c),st=ST[c.status],evs=c.events.slice().sort((a,b)=>key(a)-key(b));
   document.getElementById('drawer').innerHTML=`<div class="dh"><h2>${esc(c.name)}</h2><button class="star ${stars.has(c.id)?'on':''}" data-star="${c.id}" aria-label="追蹤">${stars.has(c.id)?'★':'☆'}</button><button class="x" id="close" aria-label="關閉">✕</button></div>
   <div class="db"><div class="org">${esc(c.org)}<br><span class="tag ${st[1]}">${st[0]}${c.statusNote?'：'+esc(c.statusNote):''}</span></div>
+  ${shareRow(c.id)}
   <div class="facts">
    <div class="fact"><small>適合年級</small><div>${esc(c.gradeText)}</div></div>
    <div class="fact"><small>跨年級</small><div>${esc(c.cross||'以簡章為準')}</div></div>
@@ -504,6 +513,21 @@ function openDetail(id){
   <div class="note">資料最後更新 ${ASOF.replace(/-/g,'/')}。詳細競賽辦法依主辦單位公布為主。</div><button class="reportbtn" data-fb="${c.id}" data-r="date">這筆資料有錯，回報給我們</button></div>`;
   document.getElementById('drawer').classList.add('on');document.getElementById('mask').classList.add('on');
   document.getElementById('close').onclick=closeAll;
+}
+const SITE='https://smartlife1210-ship-it.github.io/math/';
+function shareInfo(id){
+  if(!id)return{url:SITE,title:'數競通',text:'數競通｜台灣國小到高中數學競賽一覽：報名截止、考試、放榜一次看'};
+  const c=COMPS.find(x=>x.id===id),nx=nextEv(c);
+  return{url:SITE+id+'/',title:c.name,text:c.name+(nx?'｜'+T[nx.t]+' '+fmtDY(nx)+(isEst(nx)?'（預估）':''):'｜完整時程')};
+}
+function lineURL(id){const i=shareInfo(id);return 'https://line.me/R/share?text='+encodeURIComponent(i.text+'\n'+i.url)}
+function shareRow(id){return `<div class="share"><a class="sh line" href="${lineURL(id)}" target="_blank" rel="noopener" data-shl="${id}">傳到 LINE</a><button class="sh" data-shcp="${id}">分享／複製連結</button></div><div class="shmsg" data-shm="${id}"></div>`}
+function gcEvent(p){try{window.goatcounter&&window.goatcounter.count&&window.goatcounter.count({path:p,title:'分享',event:true})}catch(_){}}
+async function doShare(id,btn){
+  const i=shareInfo(id),m=document.querySelector(`[data-shm="${id}"]`);gcEvent('share-'+(id||'site'));
+  if(navigator.share){try{await navigator.share({title:i.title,text:i.text,url:i.url});return}catch(e){if(e&&e.name==='AbortError')return}}
+  try{await navigator.clipboard.writeText(i.text+'\n'+i.url);if(m)m.textContent='已複製連結，可以貼到 LINE 或臉書'}
+  catch(_){if(m)m.textContent='請長按複製：'+i.url}
 }
 let fbReason='';
 function setReason(r){fbReason=r;document.querySelectorAll('#fbR [data-r]').forEach(b=>b.classList.toggle('on',b.dataset.r===r));
@@ -556,6 +580,8 @@ document.getElementById('fbCp').addEventListener('click',async()=>{
   catch(_){document.getElementById('fbMsg').textContent='無法自動複製，請寄信到 '+FB_MAIL+'。'}
 });
 document.addEventListener('click',e=>{
+  const sc=e.target.closest('[data-shcp]');if(sc){doShare(sc.dataset.shcp,sc);return}
+  const sl=e.target.closest('[data-shl]');if(sl){gcEvent('share-line-'+(sl.dataset.shl||'site'));return}
   const f=e.target.closest('[data-fb]');if(f){openFb(f.dataset.fb,f.dataset.r);return}
   if(e.target.closest('#showmore')){S.all=true;render();return}
   if(e.target.closest('#vbtn')){doVote();return}
@@ -565,6 +591,7 @@ document.addEventListener('click',e=>{
 });
 document.getElementById('mask').onclick=closeAll;
 document.addEventListener('keydown',e=>{if(e.key==='Escape')closeAll()});
+document.getElementById('fsLine').href=lineURL('');
 ticker();render();
 (async()=>{ // 瀏覽人次（GoatCounter）：只在正式網站記數，滿 VIEWS_MIN 才顯示
   const el=document.getElementById('views');

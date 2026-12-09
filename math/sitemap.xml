@@ -1,6 +1,9 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
 <url><loc>https://smartlife1210-ship-it.github.io/math/</loc><lastmod>2026-12-09</lastmod></url>
+<url><loc>https://smartlife1210-ship-it.github.io/math/guide/elementary/</loc><lastmod>2026-12-09</lastmod></url>
+<url><loc>https://smartlife1210-ship-it.github.io/math/guide/junior/</loc><lastmod>2026-12-09</lastmod></url>
+<url><loc>https://smartlife1210-ship-it.github.io/math/guide/senior/</loc><lastmod>2026-12-09</lastmod></url>
 <url><loc>https://smartlife1210-ship-it.github.io/math/wmi/</loc><lastmod>2026-12-09</lastmod></url>
 <url><loc>https://smartlife1210-ship-it.github.io/math/imc/</loc><lastmod>2026-12-09</lastmod></url>
 <url><loc>https://smartlife1210-ship-it.github.io/math/kc/</loc><lastmod>2026-12-09</lastmod></url>
@@ -27,4 +30,6 @@
 <url><loc>https://smartlife1210-ship-it.github.io/math/egmo/</loc><lastmod>2026-12-09</lastmod></url>
 <url><loc>https://smartlife1210-ship-it.github.io/math/apmo/</loc><lastmod>2026-12-09</lastmod></url>
 <url><loc>https://smartlife1210-ship-it.github.io/math/wmtc/</loc><lastmod>2026-12-09</lastmod></url>
+<url><loc>https://smartlife1210-ship-it.github.io/math/hsmath/</loc><lastmod>2026-12-09</lastmod></url>
+<url><loc>https://smartlife1210-ship-it.github.io/math/sciexpo/</loc><lastmod>2026-12-09</lastmod></url>
 </urlset>

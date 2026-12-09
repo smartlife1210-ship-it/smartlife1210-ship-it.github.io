@@ -90,6 +90,8 @@ h1{font-size:26px;line-height:1.35;margin:0 0 8px;font-weight:900}
 .rel a span{font-size:12.5px;color:var(--mut);white-space:nowrap}
 .rel a:hover{border-color:var(--or)}
 .notice{margin-top:18px}
+.ck{font-size:12px;color:var(--mut);white-space:nowrap}
+.gl{font-size:13px;color:var(--mut);margin:14px 0 0}.gl a{margin:0 4px}
 .pn{display:block!important}
 @media (max-width:600px){h1{font-size:22px}.facts{grid-template-columns:1fr 1fr}}
 </style>
@@ -99,7 +101,7 @@ h1{font-size:26px;line-height:1.35;margin:0 0 8px;font-weight:900}
 <nav class="crumb"><a href="../">← 數競通｜全部數學比賽</a></nav>
 <div class="top1"><a class="logo" href="../">數競通</a>${BADGE}</div>
 <h1>${esc(c.name)} ${esc(c.season)} 完整時程</h1>
-<div class="org">${esc(c.org)}　<span class="tag ${st[1]}">${st[0]}${c.statusNote ? '：' + esc(c.statusNote) : ''}</span></div>
+<div class="org">${esc(c.org)}　<span class="tag ${st[1]}">${st[0]}${c.statusNote ? '：' + esc(c.statusNote) : ''}</span>　<span class="ck">最後查證 ${(c.checked||ASOF).replace(/-/g,'/')}</span></div>
 <p class="sum">${esc(desc.replace('完整時程、比賽關卡與官方簡章連結一頁看完。', ''))}</p>
 ${nextBox}
 ${shareRow}
@@ -116,9 +118,10 @@ ${shareRow}
 <h2 class="h4">比賽關卡</h2><div>${c.stages.map((s,i)=>`<div class="stg"><div class="no"><b>${i+1}</b><s></s></div><div class="c"><b>${esc(s.n)}</b><div>${esc(s.w)} · ${esc(s.p)}</div></div></div>`).join('')}</div>
 <h2 class="h4">完整時程（報名、考場、准考證、考試、放榜、頒獎）</h2><div class="tl">${evs.map(e=>`<div class="tli ${isPast(e)?'past':''} ${e===nx?'next':''}"><div class="top"><b>${T[e.t]}</b><span>${fmtDY(e)}</span>${isEst(e)?'<span class="tag est">預估</span>':''}${isPast(e)?'<span class="tag">已過</span>':''}${e===nx?'<span class="tag or">下一步</span>':''}</div>${e.note?`<div class="nt">${esc(e.note)}</div>`:''}</div>`).join('')}</div>
 <h2 class="h4">官方簡章與網站</h2><div class="links">${c.links.map(l=>`<a href="${encodeURI(decodeURI(l.u))}" target="_blank" rel="noopener">${esc(l.t)}<span>↗</span></a>`).join('')}</div>
-<div class="notice pn"><b>資料最後更新：${ASOF.replace(/-/g,'/')}</b><br>本網站盡力整理各主辦單位公開資訊，詳細競賽辦法仍以主辦單位公布為主。如有錯誤或疏漏，歡迎<a href="mailto:${mail}?subject=${encodeURIComponent('數競通回報：' + sn)}">來信回報</a>（恕不個別回覆）。</div>
+<div class="notice pn"><b>這項比賽最後查證：${(c.checked||ASOF).replace(/-/g,'/')}</b><br>本網站盡力整理各主辦單位公開資訊，詳細競賽辦法仍以主辦單位公布為主。如有錯誤或疏漏，歡迎<a href="mailto:${mail}?subject=${encodeURIComponent('數競通回報：' + sn)}">來信回報</a>（恕不個別回覆）。</div>
 <a class="cta" href="../">看全部 ${COMPS.length} 個數學比賽，依年級、日期篩選 →</a>
 ${rel.length ? `<h2 class="h4">同年級接下來的比賽</h2><div class="rel">${rel.map(({x,n})=>`<a href="../${x.id}/">${esc(short(x))}<span>${T[n.t]} ${fmtDY(n)}</span></a>`).join('')}</div>` : ''}
+<p class="gl">比賽怎麼選：<a href="../guide/elementary/">國小</a>｜<a href="../guide/junior/">國中</a>｜<a href="../guide/senior/">高中</a></p>
 <footer>數競通｜台灣國小到高中數學競賽一覽。資料整理自各主辦單位官方簡章與公告。</footer>
 </main>
 <script>function gcE(p){try{window.goatcounter&&window.goatcounter.count&&window.goatcounter.count({path:p,title:'分享',event:true})}catch(_){}}
@@ -219,8 +222,98 @@ for (const c of COMPS) {
   fs.mkdirSync(d, {recursive: true});
   fs.writeFileSync(path.join(d, 'index.html'), page(c));
 }
+
+// ===== 家長指南：國小／國中／高中 數學比賽怎麼選（內容全部由資料自動產生）=====
+const LV = {
+  elementary:{name:'國小',lo:1,hi:6,tip:['第一次參加：先選難度「入門／基礎」、可以個人報名、全程在台灣的比賽，熟悉考試流程。','有一點基礎：可以挑「中等」的比賽，或試試團體賽，和同學一起練。','想挑戰或出國：看「進階／選拔級」與「決賽在海外」的比賽，通常有初賽、決賽兩關。']},
+  junior:{name:'國中',lo:7,hi:9,tip:['剛上國中：可以從難度「基礎／中等」、全程在台灣的比賽開始。','想往奧林匹亞走：AMC、APMO 初選、TRML 國中這類比賽，是很多學生的下一步。','準備出國或英文命題：留意「國際組織命題」與「決賽在海外」的比賽，考試語言可能是英文。']},
+  senior:{name:'高中',lo:10,hi:12,tip:['學校體系：高中數學學科能力競賽由學校初賽選拔，先留意校內公告。','奧林匹亞選訓：APMO、EGMO、AMC 10/12 → AIME 是常見的國際選拔路線。','團隊或研究型：TRML 高中是團體賽；科展數學科則是交研究作品。']}
+};
+function guidePage(k) {
+  const L = LV[k], url = SITE + 'guide/' + k + '/';
+  const fit = c => (c.gmin ?? 1) <= L.hi && (c.gmax ?? 12) >= L.lo;
+  const nxt = c => c.events.filter(e => !isPast(e)).sort((a,b)=>key(a)-key(b))[0];
+  const list = COMPS.filter(fit);
+  const yr = ASOF.slice(0,4) === '2026' ? '2026–27' : ASOF.slice(0,4);
+  const title = `${L.name}數學比賽怎麼選？${yr}，${list.length} 個比賽整理（難度、費用、時程）｜數競通`;
+  const desc = `適合${L.name}生的 ${list.length} 個數學競賽：依難度分組，附報名費、比賽形式、下一個重要日期與是否出國比賽，幫家長快速挑選。`;
+  const card = c => { const n = nxt(c); return `<a class="gc" href="../../${c.id}/"><b>${esc(short(c))}</b><span class="gm">${esc(c.gradeText)} · ${esc(c.format)} · ${esc(c.fee)}${c.abroad ? ' · <i>✈ 決賽在' + esc(c.abroad) + '</i>' : ''}</span>${n ? `<span class="gn">${T[n.t]} ${fmtDY(n)}${isEst(n) ? '（預估）' : ''}</span>` : '<span class="gn">本屆已結束</span>'}</a>`; };
+  const grp = (t, f) => { const a = list.filter(f).sort((x,y)=>{const nx=nxt(x),ny=nxt(y);return (nx?key(nx):9e15)-(ny?key(ny):9e15)}); return a.length ? `<h2 class="h4">${t}（${a.length}）</h2>${a.map(card).join('')}` : ''; };
+  const soon = list.map(c => ({c, e: c.events.find(e => e.t === 'reg_close' && !isPast(e) && !isEst(e) && (key(e) - today) / 864e5 <= 60)})).filter(o => o.e).sort((a,b)=>key(a.e)-key(b.e));
+  const fees = list.map(c => +String(c.fee).replace(/,/g,'').match(/\d+/)?.[0]).filter(n => n > 0);
+  const other = Object.entries(LV).filter(([kk]) => kk !== k).map(([kk, v]) => `<a href="../${kk}/">${v.name}數學比賽怎麼選</a>`).join('｜');
+  const shText = `${L.name}數學比賽怎麼選？${list.length} 個比賽的難度、費用、時程整理`;
+  return `<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>${esc(title)}</title>
+<meta name="description" content="${esc(desc)}">
+<link rel="canonical" href="${url}">
+<meta property="og:title" content="${esc(L.name + '數學比賽怎麼選？｜數競通')}">
+<meta property="og:description" content="${esc(desc)}">
+<meta property="og:type" content="article">
+<meta property="og:url" content="${url}">
+${FONTS}
+<style>${CSS}
+.pg{max-width:780px}
+.crumb{font-size:13px;margin-bottom:14px}.crumb a{text-decoration:none}
+.top1{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:18px}
+.top1 .logo{font-size:20px;font-weight:900;color:var(--text);text-decoration:none;letter-spacing:1px}
+h1{font-size:26px;line-height:1.35;margin:0 0 8px;font-weight:900}
+.sum{font-size:14.5px;line-height:1.8;color:#c9ccd1;margin:10px 0 0}
+.tips{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 18px;margin:16px 0}
+.tips li{margin:6px 0;font-size:14.5px;line-height:1.7}
+.gc{display:block;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:11px 14px;margin-bottom:8px;text-decoration:none;color:var(--text)}
+.gc:hover{border-color:var(--or)}.gc b{font-size:15px;display:block}
+.gm{display:block;font-size:12.5px;color:var(--mut);margin-top:3px}.gm i{font-style:normal;color:var(--blue)}
+.gn{display:inline-block;font-size:12.5px;color:var(--or2);margin-top:4px}
+.soon a{color:var(--text)}
+.faq b{display:block;margin-top:12px;font-size:14.5px}.faq p{margin:4px 0 0;font-size:14px;color:#c9ccd1;line-height:1.7}
+.cta{display:block;text-align:center;background:var(--or);color:#1a1008;font-weight:700;font-size:15px;border-radius:14px;padding:14px;margin:22px 0 10px;text-decoration:none}
+.cta:hover{background:var(--or2)}
+.gl{font-size:13px;color:var(--mut);margin:14px 0 0}.gl a{margin:0 4px}
+@media (max-width:600px){h1{font-size:22px}}
+</style>
+</head>
+<body>
+<main class="wrap pg">
+<nav class="crumb"><a href="../../">← 數競通｜全部數學比賽</a></nav>
+<div class="top1"><a class="logo" href="../../">數競通</a>${BADGE}</div>
+<h1>${L.name}數學比賽怎麼選？${yr}，${list.length} 個比賽整理</h1>
+<p class="sum">數競通整理了台灣 ${COMPS.length} 個數學競賽，其中 ${list.length} 個適合${L.name}生。下面依難度分組，每項都附報名費、比賽形式和下一個重要日期，點進去可以看完整時程與官方簡章。${fees.length ? `報名費大約 ${Math.min(...fees).toLocaleString()}～${Math.max(...fees).toLocaleString()} 元，部分比賽免費或有清寒減免。` : ''}</p>
+<div class="share"><a class="sh line" href="https://line.me/R/share?text=${encodeURIComponent(shText + '\n' + url)}" target="_blank" rel="noopener" data-shl="guide-${k}">傳到 LINE</a><button class="sh" data-shcp="guide-${k}" data-t="${esc(shText)}" data-u="${url}">分享／複製連結</button></div><div class="shmsg" data-shm></div>
+<h2 class="h4">先看這三點</h2>
+<ul class="tips">${L.tip.map(t => `<li>${esc(t)}</li>`).join('')}</ul>
+${soon.length ? `<h2 class="h4">60 天內截止報名</h2><div class="soon">${soon.map(({c,e}) => card(c)).join('')}</div>` : ''}
+${grp('入門・基礎', c => c.diff <= 2)}
+${grp('中等', c => c.diff === 3)}
+${grp('進階・選拔級', c => c.diff >= 4)}
+${grp('決賽在海外', c => !!c.abroad)}
+<h2 class="h4">常見問題</h2>
+<div class="faq">
+<b>可以跨年級報名嗎？</b><p>每個比賽規定不同：有的可以往上跳級、不可降級，有的只能考自己的年級。點進各比賽頁的「跨年級」欄位查看。</p>
+<b>日期旁邊寫「預估」是什麼意思？</b><p>主辦單位還沒公布本屆簡章時，我們依上一屆的時程推估月份；公布後會換成正式日期，並標示最後查證日。</p>
+<b>資料多久更新一次？</b><p>我們每週查證各主辦單位公告，每個比賽頁都會寫「最後查證」日期。一切以主辦單位公布為準。</p>
+</div>
+<a class="cta" href="../../">看全部 ${COMPS.length} 個數學比賽，依年級、日期篩選 →</a>
+<p class="gl">也看看：${other}</p>
+<footer>數競通｜台灣國小到高中數學競賽一覽。資料整理自各主辦單位官方簡章與公告，最後整理 ${ASOF.replace(/-/g,'/')}。</footer>
+</main>
+<script>function gcE(p){try{window.goatcounter&&window.goatcounter.count&&window.goatcounter.count({path:p,title:'分享',event:true})}catch(_){}}
+document.addEventListener('click',function(e){var l=e.target.closest('[data-shl]');if(l){gcE('share-line-'+l.dataset.shl);return}
+var b=e.target.closest('[data-shcp]');if(!b)return;var t=b.dataset.t,u=b.dataset.u,m=document.querySelector('[data-shm]');gcE('share-'+b.dataset.shcp);
+function cp(){if(navigator.clipboard){navigator.clipboard.writeText(t+String.fromCharCode(10)+u).then(function(){m.textContent='已複製連結，可以貼到 LINE 或臉書'},function(){m.textContent='請長按複製：'+u})}else m.textContent='請長按複製：'+u}
+if(navigator.share){navigator.share({title:document.title,text:t,url:u}).catch(function(err){if(!err||err.name!=='AbortError')cp()});return}cp()});
+if(/github\\.io$/.test(location.hostname)){var s=document.createElement('script');s.async=true;s.src='https://gc.zgo.at/count.js';s.dataset.goatcounter='https://shujingtong.goatcounter.com/count';document.body.appendChild(s)}</script>
+</body>
+</html>
+`;
+}
+for (const k of Object.keys(LV)) { const d = path.join(OUT, 'guide', k); fs.mkdirSync(d, {recursive: true}); fs.writeFileSync(path.join(d, 'index.html'), guidePage(k)); }
 // sitemap
-const urls = [SITE, ...COMPS.map(c => SITE + c.id + '/')];
+const urls = [SITE, ...Object.keys(LV).map(k => SITE + 'guide/' + k + '/'), ...COMPS.map(c => SITE + c.id + '/')];
 fs.writeFileSync(path.join(OUT, 'sitemap.xml'),
   `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls.map(u => `<url><loc>${u}</loc><lastmod>${ASOF}</lastmod></url>`).join('\n')}\n</urlset>\n`);
 console.log('built', COMPS.length, 'pages →', OUT);

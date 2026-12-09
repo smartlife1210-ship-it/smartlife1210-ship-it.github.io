@@ -14,6 +14,6 @@ ck='<script>(function(){var B="'+BUILD+'";try{fetch("version.txt?t="+Date.now(),
 site=site.replace('<script>window.ART=','<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js"></script><script>'+open('sbroom.js').read()+'</script><script>window.ART=',1)
 site=site.replace('<script>window.ART=',ck+'<script>window.ART=',1)
 # 正式網站底部不寫「試玩版」
-site=site.replace('<div class="foot">試玩版・思潮行者工作室</div>','<div class="foot">思潮行者工作室</div>')
+site=site.replace('<div class="foot">試玩版・<a class="home"','<div class="foot"><a class="home"')
 open('site.html','w').write(site)
 print('site',len(site)//1024,'KB')

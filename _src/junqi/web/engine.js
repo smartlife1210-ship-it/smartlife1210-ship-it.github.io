@@ -293,6 +293,10 @@
     for (const p of g.pieces) if (p.side !== b.side && p.known) b.info[p.id].poss = new Set([p.kind]);
   }
   // 每顆敵人棋子是什麼的機率
+  // 情報：後面幾關的電腦一開始就知道對方某些棋子的位置（關卡說明會講清楚）
+  function giveIntel(b, g, kinds) {
+    for (const p of g.pieces) if (p.side !== b.side && kinds.includes(p.kind)) b.info[p.id].poss = new Set([p.kind]);
+  }
   function beliefs(b, g) {
     const remain = Object.assign({}, COUNT);
     const enemy = g.pieces.filter((p) => p.side !== b.side);
@@ -462,6 +466,6 @@
   }
 
   const API = { KINDS, COUNT, RANK, VALUE, FULLNAME, ROWS, COLS, id, RC, toLocal, localR, CAMP, HQ, ROAD, RAIL, LINES,
-    setupProblems, canPlace, smartLayout, rng, newGame, pieceAt, movesFrom, legalMoves, clash, play, newBrain, observe, beliefs, chooseMove, LEVELS };
+    setupProblems, canPlace, smartLayout, rng, newGame, pieceAt, movesFrom, legalMoves, clash, play, newBrain, giveIntel, observe, beliefs, chooseMove, LEVELS };
   if (typeof module !== 'undefined') module.exports = API; else root.JQ = API;
 })(this);

@@ -26,8 +26,14 @@ with sync_playwright() as p:
         pg.goto(URL); pg.wait_for_timeout(700)
         shot(pg,name,'01home')
         pg.click('#rules1'); pg.wait_for_timeout(200); shot(pg,name,'02rules'); pg.click('#rclose')
-        pg.click('#rec1'); pg.wait_for_timeout(200); shot(pg,name,'03rec'); pg.click('#rclose'); pg.wait_for_timeout(100)
-        pg.click('#go'); pg.wait_for_timeout(300); shot(pg,name,'04stage')
+        pg.click('#rec1'); pg.wait_for_timeout(200); shot(pg,name,'03rec')
+        pg.click('#xout'); pg.wait_for_timeout(200); shot(pg,name,'03xout'); pg.click('#xclose'); pg.wait_for_timeout(100)
+        pg.click('#xin'); pg.wait_for_timeout(200); shot(pg,name,'03xin'); pg.click('#xclose'); pg.wait_for_timeout(100)
+        pg.click('#rclose'); pg.wait_for_timeout(100)
+        res[name]['foot_link']=pg.get_attribute('.foot a.home','href')
+        pg.click('#go'); pg.wait_for_timeout(400); shot(pg,name,'04askname')
+        pg.fill('#nm1','小明'); pg.click('#nmok'); pg.wait_for_timeout(300); shot(pg,name,'04stage')
+        res[name]['who']=pg.inner_text('#who')
         pg.click('#mtab button[data-m="free"]'); pg.wait_for_timeout(200); shot(pg,name,'05free')
         pg.click('#mtab button[data-m="stage"]'); pg.click('.stl button[data-n="1"]'); pg.wait_for_timeout(400); shot(pg,name,'06setup')
         # 換位
@@ -85,6 +91,8 @@ with sync_playwright() as p:
         res[name]['net_ply']=[pg.evaluate('__jq.S.g.ply'),g2.evaluate('__jq.S.g.ply')]
         g2.evaluate("document.querySelector('#quit').click()"); g2.wait_for_timeout(200); g2.evaluate("document.querySelector('#qyes').click()"); pg.bring_to_front(); pg.wait_for_timeout(1500); shot(pg,name,'19netend')
         res[name]['net_end']=pg.inner_text('.end .ew') if pg.query_selector('.end') else 'none'
+        pg.click('#again'); pg.wait_for_timeout(300); g2.evaluate("document.querySelector('#again').click()"); pg.bring_to_front(); pg.wait_for_timeout(1200)
+        shot(pg,name,'20rematch'); res[name]['rematch']=[pg.evaluate('__jq.S.online&&__jq.S.online.round'),pg.evaluate('__jq.S.phase'),g2.evaluate('__jq.S.phase')]
         ctx.close()
     b.close()
 bad={n:{k:v for k,v in r.items() if v and k[0].isdigit()} for n,r in res.items()}

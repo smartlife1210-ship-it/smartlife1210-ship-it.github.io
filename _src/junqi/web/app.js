@@ -137,21 +137,24 @@
     ['營長', '營長阿杰', '開始會躲大棋了'],
     ['團長', '團長老王', '很少送頭，穩穩推進'],
     ['旅長', '旅長鐵頭', '算得準，會找你的弱點'],
-    ['師長', '師長鷹眼', '幾乎不失誤'],
-    ['軍長', '軍長老狐狸', '會先想你下一步怎麼打'],
-    ['司令', '鐵血司令', '最後一關，想得最多'],
+    ['師長', '師長鷹眼', '幾乎不失誤，還會先想你怎麼反擊'],
+    ['軍長', '軍長老狐狸', '有情報：知道你的地雷埋在哪'],
+    ['司令', '鐵血司令', '最後一關：看穿你整個佈陣'],
   ];
+  // 每一關用的電腦強度（engine 的 LEVELS）；後兩關的電腦一開始就有情報（關卡說明照實寫）
+  const STAGE_LV = { 1: 's1', 2: 's2', 3: 's3', 4: 's4', 5: 's5', 6: 's7', 7: 's7', 8: 's8' };
+  const STAGE_INTEL = { 7: ['地雷'], 8: ['司令', '軍長', '師長', '旅長', '團長', '營長', '連長', '排長', '工兵', '炸彈', '地雷', '軍旗'] };
   const NST = STAGES.length;
   // 自由對弈：選強度，不用解鎖；[key, 強度, 肩章, 名字, 一句話, engine 等級]
   const FREE = [
     ['easy', '簡單', '連長', '連長小胖', '適合剛學會規則', 's2'],
     ['normal', '普通', '旅長', '旅長鐵頭', '有來有往，要動點腦', 's5'],
-    ['hard', '困難', '司令', '鐵血司令', '電腦最強的實力', 's8'],
+    ['hard', '困難', '司令', '鐵血司令', '電腦全力下，不靠情報', 's8'],
   ];
   const freeOf = (k) => FREE.find((f) => f[0] === k) || FREE[1];
   // 目前這局的電腦對手：[肩章, 名字, 標籤, engine 等級, 戰績欄位]
   const opp = () => S.mode === 'free' ? (([k, lv, ic, nm, , e]) => [ic, nm, '自由對弈・' + lv, e, 'f_' + k])(freeOf(S.free))
-    : [STAGES[S.stage - 1][0], STAGES[S.stage - 1][1], `闖關・第 ${S.stage} 關`, 's' + S.stage, 's' + S.stage];
+    : [STAGES[S.stage - 1][0], STAGES[S.stage - 1][1], `闖關・第 ${S.stage} 關`, STAGE_LV[S.stage], 's' + S.stage];
   const stName = (n) => STAGES[n - 1][1];
 
   // ---------- 戰績（只存在這支手機） ----------
@@ -202,13 +205,56 @@
       ${n ? `<div class="rk"><div><b>${n}</b>總場數</div><div><b>${r.streak}</b>目前連勝</div><div><b>${r.best}</b>最佳連勝</div><div><b>${r.kill}</b>累計吃子</div></div>` : '<p class="rn">還沒有紀錄，下完一局就會開始記。</p>'}
       <table class="rt"><tr><th></th><td>勝</td><td>敗</td><td>和</td><td>勝率</td></tr>
       ${REC_MODES.filter(([k]) => k[0] !== 's' || +k.slice(1) <= r.unlock).map(([k, lab]) => row(lab, r[k])).join('')}${row('合計', t, 'sum')}</table>
+      <div class="xfer"><button id="xout">複製戰績碼</button><button id="xin">輸入戰績碼</button></div>
       <p class="rnote">闖關進度：已解鎖到第 ${r.unlock} 關（共 ${NST} 關）。</p>
-      <p class="rnote">戰績和闖關進度只存在這支手機的瀏覽器裡，換手機或清除瀏覽紀錄就會不見。中途認輸算輸。清除戰績會從第 1 關重新開始。</p>
+      <p class="rnote">戰績和闖關進度存在這支手機的瀏覽器裡。換手機時用下面的「戰績碼」帶過去，不用註冊、也不會上傳任何資料。中途認輸算輸；清除戰績會從第 1 關重新開始。</p>
       </div><div class="rbtn">${n ? '<button id="rclr">清除戰績</button>' : ''}<button class="go" id="rclose">知道了</button></div></div>`;
     ov.classList.add('on', 'dim');
     const close = () => { ov.classList.remove('on', 'dim'); ov.innerHTML = ''; if (S.phase === 'start') startScreen(); };
     $('#rclose').onclick = close;
     const c = $('#rclr'); if (c) c.onclick = () => { if (!c.dataset.ok) { c.dataset.ok = 1; c.textContent = '再按一次確定清除'; c.classList.add('warn'); return; } recSave(recBlank()); S.stage = 1; showRecord(); };
+    $('#xout').onclick = () => xferOut(); $('#xin').onclick = () => xferIn();
+  }
+  // ---------- 戰績碼：換手機時把戰績和闖關進度帶過去（只在兩支手機之間複製貼上，不經過伺服器） ----------
+  const b64e = (str) => btoa(unescape(encodeURIComponent(str))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+  const b64d = (str) => decodeURIComponent(escape(atob(str.replace(/-/g, '+').replace(/_/g, '/'))));
+  const sum8 = (str) => { let h = 7; for (let i = 0; i < str.length; i++) h = (h * 31 + str.charCodeAt(i)) >>> 0; return (h % 1679616).toString(36).padStart(4, '0'); };
+  function recCode() { const body = b64e(JSON.stringify({ r: recLoad(), n: NICK })); return 'JQ1-' + body + '-' + sum8(body); }
+  function recDecode(txt) {
+    const m = String(txt || '').replace(/\s+/g, '').match(/JQ1-([A-Za-z0-9_-]+)-([0-9a-z]{4})/); if (!m || sum8(m[1]) !== m[2]) return null;
+    try { const o = JSON.parse(b64d(m[1])); if (!o || !o.r || o.r.v !== 2) return null; return o; } catch (e) { return null; }
+  }
+  function xferBox(html) {
+    let o = $('#ov3'); if (!o) { o = document.createElement('div'); o.id = 'ov3'; o.className = 'ov ov3'; $('#app').appendChild(o); }
+    o.innerHTML = html; o.classList.add('on', 'dim'); o.onclick = (e) => { if (e.target === o) closeQuit(); }; return o;
+  }
+  function xferOut() {
+    const code = recCode();
+    xferBox(`<div class="rules qbox"><div class="rh">戰績碼</div><div class="rbody">
+      <p>在新手機打開軍棋小兵團 → 戰績 → 輸入戰績碼，貼上這一串就好。</p>
+      <textarea id="xcode" class="inp xta" readonly>${esc(code)}</textarea><p class="fn" id="xmsg"></p></div>
+      <div class="rbtn"><button id="xclose">關閉</button><button class="go" id="xcopy">複製</button></div></div>`);
+    $('#xclose').onclick = closeQuit;
+    $('#xcopy').onclick = async () => {
+      const ta = $('#xcode');
+      try { await navigator.clipboard.writeText(code); $('#xmsg').textContent = '複製好了，傳到新手機貼上就可以'; }
+      catch (e) { ta.focus(); ta.select(); $('#xmsg').textContent = '已經幫你選好整串，按「拷貝」就複製了'; }
+    };
+  }
+  function xferIn() {
+    xferBox(`<div class="rules qbox"><div class="rh">輸入戰績碼</div><div class="rbody">
+      <p>把舊手機複製的戰績碼貼在這裡。<b>這支手機現在的戰績會被換掉。</b></p>
+      <textarea id="xcode" class="inp xta" placeholder="JQ1-…"></textarea><p class="fn" id="xmsg"></p></div>
+      <div class="rbtn"><button id="xclose">取消</button><button class="go" id="xok">換成這組戰績</button></div></div>`);
+    $('#xclose').onclick = closeQuit;
+    $('#xok').onclick = () => {
+      const o = recDecode($('#xcode').value);
+      if (!o) { $('#xmsg').textContent = '這串戰績碼不完整或打錯了，請再複製一次整串'; SND.play('bad'); return; }
+      try { localStorage.setItem(REC_KEY, JSON.stringify(o.r)); } catch (e) {}
+      const r = recLoad(); recSave(r);
+      if (o.n && typeof o.n === 'string') { NICK = o.n.slice(0, 10); try { localStorage.setItem('jq-nick', NICK); localStorage.setItem('jq-nick-asked', '1'); } catch (e) {} }
+      S.stage = r.unlock; closeQuit(); SND.play('unlock'); toast(`戰績帶過來了，闖關到第 ${r.unlock} 關`, 2500); showRecord();
+    };
   }
 
   // ---------- 畫面骨架 ----------
@@ -231,7 +277,7 @@ ${sndBtn()}<div class="toast" id="toast"></div>
         <button class="big net" id="net">跟朋友連線對戰</button>
         <div class="txt2"><button class="txt" id="rules1">看規則</button><button class="txt" id="rec1">戰績${(() => { const t = recSum(recLoad()); return t[0] + t[1] + t[2] ? '・' + recTxt(t) : ''; })()}</button></div>
       </div>
-      <div class="foot">試玩版・思潮行者工作室</div>
+      <div class="foot">試玩版・<a class="home" href="https://smartlife1210-ship-it.github.io/">思潮行者工作室</a></div>
     </div>`;
     $('#rv').onclick = (e) => { const b = e.target.closest('button'); if (!b) return; S.reveal = b.dataset.r === '1'; startScreen(); };
     $('#rl').onclick = (e) => { const b = e.target.closest('button'); if (!b) return; S.rail = b.dataset.k; startScreen(); };
@@ -254,6 +300,7 @@ ${sndBtn()}<div class="toast" id="toast"></div>
       <div class="logo">跟電腦對戰</div>
       <div class="sub">${S.mode === 'free' ? '想跟哪種強度的電腦下，直接選' : `打贏一關，解鎖下一關・已解鎖 ${unlock} / ${NST} 關`}</div>
       <div class="panel stp">
+        <div class="cmdr" id="who">${NICK ? `指揮官：<b>${esc(NICK)}</b><button class="lnk" id="rename">改名字</button>` : '<button class="lnk" id="rename">取個名字</button>'}</div>
         <div class="seg mtab" id="mtab"><button data-m="stage" class="${S.mode !== 'free' ? 'on' : ''}">闖關</button><button data-m="free" class="${S.mode === 'free' ? 'on' : ''}">自由對弈</button></div>
         ${S.mode === 'free' ? `<div class="stl" id="fl">${FREE.map(([k, lv, ic, nm, ds]) => { const x = r['f_' + k];
           return `<button data-k="${k}" class="${S.free === k ? 'cur' : ''}"><span class="ic">${faceSvg(ic, 1, 40)}</span>
@@ -269,6 +316,8 @@ ${sndBtn()}<div class="toast" id="toast"></div>
       </div>
       <div class="foot">規則：${S.reveal ? '贏的翻開' : '裁判模式'}・${S.rail === 'std' ? '鐵路不限步數' : '鐵路最多三步'}（在首頁改）</div>
     </div>`;
+    $('#rename').onclick = () => askName(stageScreen);
+    if (!NICK && !NICK_ASKED()) setTimeout(() => askName(stageScreen), 150);
     $('#mtab').onclick = (e) => { const b = e.target.closest('button'); if (!b) return; S.mode = b.dataset.m; stageScreen(); };
     if ($('#lv')) $('#lv').onclick = (e) => { const b = e.target.closest('button'); if (!b) return;
       if (b.classList.contains('lock')) { $('#smsg').textContent = `先打贏第 ${unlock} 關，才能挑戰下一關`; return; }
@@ -287,7 +336,7 @@ ${sndBtn()}<div class="toast" id="toast"></div>
     <div class="hud top"><div class="av b">${faceSvg(ak, 1, 46)}</div><div class="nm"><b>${an}</b><span class="tag">${S.online ? '連線對手' : otag}</span><div class="sub2" id="aist">準備中</div></div><div class="cnt" id="aicnt"></div></div>
     <div class="zoom"><button id="zin" aria-label="放大">＋</button><button id="zout" aria-label="縮小">－</button><button id="zfit" aria-label="看整張棋盤" class="sm">全部</button><button id="zme" aria-label="回到我方" class="sm">我方</button>${sndBtn()}</div>
     <div class="toast" id="toast"></div>
-    <div class="hud bot"><div class="glog" id="glog"></div><div class="row1"><div class="av r">${faceSvg('連長', 0, 46)}</div><div class="nm"><b>${S.online ? esc(S.online.nick) : '你'}</b><div class="sub2" id="mest"></div></div><div class="turn" id="turn"></div></div>
+    <div class="hud bot"><div class="glog" id="glog"></div><div class="row1"><div class="av r">${faceSvg('連長', 0, 46)}</div><div class="nm"><b>${S.online ? esc(S.online.nick) : NICK ? esc(NICK) : '你'}</b><div class="sub2" id="mest"></div></div><div class="turn" id="turn"></div></div>
       <div class="row2" id="ctl"></div></div>
     <div class="side" id="side"></div>
     <div class="ov" id="ov"></div>`;
@@ -434,7 +483,8 @@ ${sndBtn()}<div class="toast" id="toast"></div>
   function beginBattle() {
     const L = {}; for (const p of S.g.pieces) if (p.side === 0) L[p.at] = p.kind;
     const errs = J.setupProblems(0, L); if (errs.length) { toast(errs[0]); return; }
-    S.brain = S.online ? null : J.newBrain(S.g, 1); S.phase = 'play'; S.swapSel = null; S.trayK = null;
+    S.brain = S.online ? null : J.newBrain(S.g, 1); S.phase = 'play';
+    if (S.brain && S.mode !== 'free' && STAGE_INTEL[S.stage]) J.giveIntel(S.brain, S.g, STAGE_INTEL[S.stage]); S.swapSel = null; S.trayK = null;
     const pm = $('#pmode'); if (pm) { pm.remove(); S.lastHud = 0; zoom(S.sc, true); }
     $('#ctl').innerHTML = `<button id="rul">規則</button><button id="fal">陣亡</button><button id="quit">認輸</button>`;
     $('#rul').onclick = showRules; $('#fal').onclick = showFallen;
@@ -734,12 +784,13 @@ ${sndBtn()}<div class="toast" id="toast"></div>
       const ov = $('#ov');
       ov.innerHTML = `<div class="end ${w === 0 ? 'win' : w === 1 ? 'lose' : ''}"><div class="et">${title}</div><div class="ew">${why}</div>
         <div class="es"><div><b>${S.stats.kill}</b>吃掉敵人</div><div><b>${S.stats.lost}</b>自己損失</div><div><b>${g.ply}</b>總步數</div></div>${recLine}
-        <div class="eb"><button id="again" class="go">${S.online ? '再開一局' : canNext ? '下一關' : w === 0 || S.mode === 'free' ? '再來一局' : '再挑戰'}</button><button id="look">看棋盤</button><button id="home">${backLab}</button></div></div>`;
+        <div class="eb"><button id="again" class="go">${S.online ? '再來一局' : canNext ? '下一關' : w === 0 || S.mode === 'free' ? '再來一局' : '再挑戰'}</button><button id="look">看棋盤</button><button id="home">${backLab}</button></div></div>`;
       ov.classList.add('on', 'dim');
-      $('#again').onclick = () => { ov.classList.remove('on', 'dim'); if (S.online) { netLeave(); lobby(); } else { if (canNext) S.stage++; setupGame(); } };
+      $('#again').onclick = () => { if (S.online) { askRematch(); return; } ov.classList.remove('on', 'dim'); if (canNext) S.stage++; setupGame(); };
+      if (S.online) rematchUi();
       $('#home').onclick = () => { ov.classList.remove('on', 'dim'); if (S.online) { netLeave(); startScreen(); } else stageScreen(); };
       $('#look').onclick = () => { ov.classList.remove('on', 'dim'); ov.innerHTML = '';
-        $('#ctl').innerHTML = `<button class="go" id="again2">${S.online ? '再開一局' : canNext ? '下一關' : '再來一局'}</button><button id="home2">${backLab}</button>`; $('#ctl').insertAdjacentHTML('beforeend', '<button id="fal2">陣亡</button>'); $('#fal2').onclick = showFallen; $('#again2').onclick = () => { if (S.online) { netLeave(); lobby(); } else { if (canNext) S.stage++; setupGame(); } }; $('#home2').onclick = () => { if (S.online) { netLeave(); startScreen(); } else stageScreen(); }; toast(S.online ? '對手的棋子都翻開了' : '電腦的棋子都翻開了', 2500); };
+        $('#ctl').innerHTML = `<button class="go" id="again2">${S.online ? '再來一局' : canNext ? '下一關' : '再來一局'}</button><button id="home2">${backLab}</button>`; $('#ctl').insertAdjacentHTML('beforeend', '<button id="fal2">陣亡</button>'); $('#fal2').onclick = showFallen; $('#again2').onclick = () => { if (S.online) { askRematch(); return; } if (canNext) S.stage++; setupGame(); }; if (S.online) rematchUi(); $('#home2').onclick = () => { if (S.online) { netLeave(); startScreen(); } else stageScreen(); }; toast(S.online ? '對手的棋子都翻開了' : '電腦的棋子都翻開了', 2500); };
     }, 400 * FAST());
   }
 
@@ -755,6 +806,23 @@ ${sndBtn()}<div class="toast" id="toast"></div>
   const okLayout = (L) => { if (!L) return false; const c = {}; for (const k of Object.values(L)) c[k] = (c[k] || 0) + 1; return J.KINDS.every((k) => c[k] === J.COUNT[k]) && J.setupProblems(1, L).length === 0; };
   let NICK = '';
   try { NICK = localStorage.getItem('jq-nick') || ''; } catch (e) {}
+  const NICK_ASKED = () => { try { return localStorage.getItem('jq-nick-asked') === '1'; } catch (e) { return false; } };
+  // 問名字（跟電腦下第一次會問，連線的暱稱也是同一個）
+  function askName(after) {
+    let o = $('#ov3'); if (!o) { o = document.createElement('div'); o.id = 'ov3'; o.className = 'ov ov3'; $('#app').appendChild(o); }
+    o.innerHTML = `<div class="rules qbox" role="dialog" aria-label="怎麼稱呼你"><div class="rh">怎麼稱呼你？</div>
+      <div class="rbody"><input id="nm1" class="inp" maxlength="10" placeholder="例如：小明" value="${esc(NICK)}"><p class="fn">會顯示在棋盤上；跟朋友連線時，對方也會看到這個名字。</p></div>
+      <div class="rbtn"><button id="nmskip">先不要</button><button class="go" id="nmok">好了</button></div></div>`;
+    o.classList.add('on', 'dim');
+    const close = (save) => {
+      if (save) { const v = $('#nm1').value.trim().slice(0, 10); if (v) { NICK = v; try { localStorage.setItem('jq-nick', NICK); } catch (e) {} } }
+      try { localStorage.setItem('jq-nick-asked', '1'); } catch (e) {}
+      o.classList.remove('on', 'dim'); o.innerHTML = ''; if (after) after();
+    };
+    $('#nmok').onclick = () => close(true); $('#nmskip').onclick = () => close(false);
+    $('#nm1').onkeydown = (e) => { if (e.key === 'Enter') close(true); };
+    setTimeout(() => { try { $('#nm1').focus(); } catch (e) {} }, 50);
+  }
   async function getRoom() { try { const c = window.claude; if (!c || !c.use) return null; return await c.use('room'); } catch (e) { return null; } }
   function lobby(msg) {
     S.phase = 'lobby';
@@ -789,8 +857,8 @@ ${sndBtn()}<div class="toast" id="toast"></div>
     if (!room) { $('#lmsg').textContent = '這個畫面現在不能連線。要用 Claude 帳號登入、而且這一頁有分享給你，才能連線對戰；跟電腦對戰不受影響。'; return; }
     let r;
     try { r = await room.join('jq-' + code.toLowerCase()); } catch (e) { $('#lmsg').textContent = '連不上房間，請稍後再試（' + (e && e.code || '錯誤') + '）'; return; }
-    S.online = { room, r, code, role, nick: NICK, oppPeer: null, oppNick: '', rv: S.reveal, rl: S.rail, fH: Math.random() < 0.5 ? 0 : 1, myL: null, oppL: null, myM: '', oppApplied: 0, oppM: '', pumping: false, started: false };
-    const base = { v: 1, role, nick: NICK, L: '', M: '', q: 0, done: 0 };
+    S.online = { room, r, code, role, nick: NICK, oppPeer: null, oppNick: '', rv: S.reveal, rl: S.rail, fH: Math.random() < 0.5 ? 0 : 1, myL: null, oppL: null, myM: '', oppApplied: 0, oppM: '', pumping: false, started: false, round: 0, wantAg: 0, oppAg: 0, oppGone: false };
+    const base = { v: 1, role, nick: NICK, g: 0, ag: 0, L: '', M: '', q: 0, done: 0 };
     if (role === 'host') Object.assign(base, { rv: S.reveal ? 1 : 0, rl: S.rail, fH: S.online.fH });
     waitScreen();
     S.online.unsub = r.onPeers(onPeers, () => {});
@@ -820,10 +888,12 @@ ${sndBtn()}<div class="toast" id="toast"></div>
   }
   function onPeers(ch) {
     const o = S.online; if (!o) return;
+    o.lastCh = ch;
     const others = ch.peers.filter((p) => !p.sameTab && p.presence && p.presence.v === 1 && (p.presence.role === 'host' || p.presence.role === 'guest') && p.presence.role !== o.role);
     let opp = o.oppPeer ? others.find((p) => p.peer === o.oppPeer) : others[0];
     if (!opp && o.oppPeer && ch.left.some((p) => p.peer === o.oppPeer)) {
       if (S.phase === 'play' && !S.g.over) { toast('對手離線了…', 3000); }
+      else if (S.g && S.g.over) { o.oppGone = true; rematchUi(); }
       return;
     }
     if (!opp) return;
@@ -831,13 +901,38 @@ ${sndBtn()}<div class="toast" id="toast"></div>
     if (!o.oppPeer) {
       o.oppPeer = opp.peer; o.oppNick = String(pr.nick || '朋友').slice(0, 10);
       if (o.role === 'guest') { o.rv = pr.rv !== 0; o.rl = pr.rl === 'three' ? 'three' : 'std'; o.fH = pr.fH === 1 ? 1 : 0; }
+      o.fH0 = o.fH;
       S.reveal = o.rv; S.rail = o.rl;
       toast(`${o.oppNick} 來了！開始佈陣`, 2200);
       setupGame();
     }
+    o.oppGone = false;
+    if ((pr.ag | 0) > o.oppAg) { o.oppAg = pr.ag | 0; if (o.oppAg === o.round + 1) { if (o.wantAg === o.round + 1) return startRound(o.round + 1); toast(`${o.oppNick} 想再來一局！`, 2500); rematchUi(); } }
+    if ((pr.g | 0) !== o.round) return; // 對方還停在上一局的資料，先不處理
     if (pr.L && !o.oppL) { const L = decL(String(pr.L)); if (okLayout(L)) { o.oppL = L; const a = $('#aist'); if (a && S.phase === 'setup') a.textContent = '對手排好了'; maybeStart(); } }
     if (pr.q && S.phase === 'play' && !S.g.over) { S.g.over = { winner: 0, why: 'oquit' }; if (!S.busy) endGame(); return; } // 動畫中：等這步播完再結束
     if (typeof pr.M === 'string') { o.oppM = pr.M; netPump(); }
+  }
+  // ---------- 連線：同一個房間再來一局 ----------
+  function askRematch() {
+    const o = S.online; if (!o || o.oppGone) return;
+    o.wantAg = o.round + 1; netPresence({ ag: o.wantAg });
+    if (o.oppAg === o.wantAg) return startRound(o.wantAg);
+    rematchUi(); toast(`等 ${o.oppNick} 也按「再來一局」…`, 2500);
+  }
+  function rematchUi() {
+    const o = S.online; if (!o) return;
+    const lab = o.oppGone ? '對手離開了' : o.wantAg === o.round + 1 ? '等對手…' : o.oppAg === o.round + 1 ? '再來一局！' : '再來一局';
+    for (const id of ['again', 'again2']) { const b = $('#' + id); if (!b) continue; b.textContent = lab; b.disabled = o.oppGone || o.wantAg === o.round + 1; b.classList.toggle('pulse', !b.disabled && o.oppAg === o.round + 1); }
+  }
+  function startRound(n) {
+    const o = S.online; if (!o) return;
+    Object.assign(o, { round: n, myL: null, oppL: null, myM: '', oppM: '', oppApplied: 0, pumping: false, started: false, fH: (o.fH0 ^ (n & 1)) });
+    netPresence({ g: n, L: '', M: '', q: 0, done: 0 });
+    closeQuit(); const ov = $('#ov'); if (ov) { ov.classList.remove('on', 'dim'); ov.innerHTML = ''; }
+    if (o.lastCh) setTimeout(() => { if (S.online === o) onPeers(o.lastCh); }, 0); // 對手可能已經排好了
+    toast(`第 ${n + 1} 局，重新佈陣（${(o.fH === 0) === (o.role === 'host') ? '這局你先走' : '這局對手先走'}）`, 2600);
+    setupGame();
   }
   function netReady() {
     const o = S.online; const L = {}; for (const p of S.g.pieces) if (p.side === 0) L[p.at] = p.kind;
@@ -916,6 +1011,6 @@ ${sndBtn()}<div class="toast" id="toast"></div>
   new MutationObserver(fitApp).observe($('#app'), { childList: true }); // 換畫面時重新判斷
 
   // 測試用
-  window.__jq = { S, J, render, setupPanel, fillRest, showFallen, stageScreen, startScreen, humanMove: (m) => humanMove(m), setupGame, beginBattle, lobby, endGame, showRecord, SND };
+  window.__jq = { S, J, render, recCode, recDecode, askRematch, setupPanel, fillRest, showFallen, stageScreen, startScreen, humanMove: (m) => humanMove(m), setupGame, beginBattle, lobby, endGame, showRecord, SND };
   try { if (window.JQ_SITE && new URLSearchParams(location.search).get('r')) lobby(); else startScreen(); } catch (e) { startScreen(); }
 })();

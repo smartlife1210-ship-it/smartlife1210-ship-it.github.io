@@ -20,7 +20,8 @@ const ST = {verified:['本屆簡章已查證','ok'],partial:['部分查證','or'
 const GR = ['幼兒園','小一','小二','小三','小四','小五','小六','國一','國二','國三','高一','高二','高三'];
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const dt = s => { const p = s.split('-').map(Number); return new Date(p[0], p[1]-1, p[2] || 15); };
-const today = dt(ASOF);
+const TODAY_TW = new Date(Date.now() + 8 * 3600e3).toISOString().slice(0, 10);
+const today = dt(TODAY_TW > ASOF ? TODAY_TW : ASOF);
 const isEst = e => e.est || e.d.length === 7;
 const isPast = e => { const end = dt(e.end || e.d); if (isEst(e)) return new Date(end.getFullYear(), end.getMonth()+1, 0) < today; return end < today; };
 const key = e => dt(e.d).getTime();
@@ -43,12 +44,22 @@ function page(c) {
   const rc = evs.filter(e => e.t === 'reg_close').pop();
   const rs = evs.filter(e => e.t === 'result')[0];
   const sn = short(c);
-  const title = `${sn} ${c.season} 報名時間、考試日期、放榜｜數競通`;
+  // 搜尋標題：帶出近期（過去 10 天～未來 60 天）已確定的重要日期，讓搜「成績公布時間」「考試時間」的家長一眼看到答案
+  const TL = {result:'成績公布',reg_close:'報名截止',exam:'考試',ticket:'准考證',site:'考場公布',reg_open:'開放報名',final:'決賽',award:'頒獎'};
+  const md = e => { const [y,m,dd] = e.d.split('-'); return (+m) + '/' + (+dd); };
+  const focus = evs.filter(e => TL[e.t] && !isEst(e) && e.d.length === 10 && (key(e) - today) / 864e5 >= -10 && (key(e) - today) / 864e5 <= 60);
+  const RK = {reg_close:0, exam:1, result:2, final:3, reg_open:4, ticket:5, site:6, award:7};
+  const past = focus.filter(e => (key(e) - today) / 864e5 < 0 && e.t === 'result').slice(-1);
+  const seen = new Set(past.map(e => e.t));
+  const up = focus.filter(e => (key(e) - today) / 864e5 >= 0).sort((a, b) => RK[a.t] - RK[b.t] || key(a) - key(b)).filter(e => !seen.has(e.t) && seen.add(e.t));
+  const pick = past.concat(up).slice(0, 2).sort((a, b) => key(a) - key(b));
+  const title = pick.length ? `${sn} ${c.season}：${pick.map(e => TL[e.t] + ' ' + md(e)).join('、')}｜完整時程｜數競通` : `${sn} ${c.season} 報名時間、考試日期、放榜｜數競通`;
+  const lead = pick.length ? pick.map(e => TL[e.t] + ' ' + fmtDY(e) + (e.note ? '（' + e.note + '）' : '')).join('；') + '。' : '';
   const bits = [`${c.gradeText}`, `報名費 ${c.fee}`];
   if (rc) bits.push(`報名截止 ${fmtDY(rc)}`);
   if (ex) bits.push(`考試 ${fmtDY(ex)}`);
   if (rs) bits.push(`放榜 ${fmtDY(rs)}`);
-  const desc = `${sn}（${c.org}）：${bits.join('，')}。完整時程、比賽關卡與官方簡章連結一頁看完。`;
+  const desc = `${lead}${sn}（${c.org}）：${bits.join('，')}。完整時程與官方簡章連結一頁看完。`;
   const url = SITE + c.id + '/';
   let nextBox = '';
   if (nx) {
@@ -67,7 +78,7 @@ function page(c) {
 <title>${esc(title)}</title>
 <meta name="description" content="${esc(desc)}">
 <link rel="canonical" href="${url}">
-<meta property="og:title" content="${esc(sn + ' ' + c.season + ' 完整時程｜數競通')}">
+<meta property="og:title" content="${esc(title.replace(/｜完整時程｜數競通$/, '｜數競通').replace(' 報名時間、考試日期、放榜｜數競通', ' 完整時程｜數競通'))}">
 <meta property="og:description" content="${esc(desc)}">
 <meta property="og:type" content="article">
 <meta property="og:url" content="${url}">

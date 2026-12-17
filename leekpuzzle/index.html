@@ -94,6 +94,12 @@ footer a{color:#D4C8F5}
     <div class="step"><div class="n">3</div><div><h3>打倒每一章的魔王</h3><p>一關大約一兩分鐘，搭車、排隊剛好玩一關。</p></div></div>
   </div>
 
+  <h2>看 40 秒就懂<small>大絕招、連擊、打爆魔王</small></h2>
+  <div class="video">
+    <video id="v" src="reel.mp4?v=5" poster="poster.jpg?v=5" autoplay muted loop playsinline preload="metadata"></video>
+    <button class="unmute" id="um">🔊 開聲音</button>
+  </div>
+
   <h2>遊戲畫面<small>都是遊戲裡的真實畫面</small></h2>
   <div class="shots">
     <figure><img src="n1.webp" alt="第一關教學畫面" loading="lazy"><figcaption>第一關就教你怎麼轉</figcaption></figure>
@@ -136,6 +142,7 @@ footer a{color:#D4C8F5}
 </div>
 <div class="sticky" id="sticky"><a class="cta" href="https://apps.apple.com/tw/app/id6838192082">App Store 免費下載</a></div>
 <script>
+(function(){var v=document.getElementById('v'),um=document.getElementById('um');if(v&&um)um.onclick=function(){v.muted=!v.muted;if(!v.muted){v.currentTime=0;v.play();}um.textContent=v.muted?'🔊 開聲音':'🔇 關聲音';};})();
 (function(){var q=new URLSearchParams(location.search).get('src')||'web';var ct='lp_'+q.replace(/[^a-z0-9]/gi,'').slice(0,20);document.querySelectorAll('a[href*="apps.apple.com"]').forEach(function(a){a.href='https://apps.apple.com/tw/app/id6838192082?pt=129766516&ct='+ct+'&mt=8';});})();
 const st=document.getElementById('sticky'), c1=document.getElementById('cta1'), c2=document.getElementById('cta2');
 setInterval(()=>{const vis=x=>{const r=x.getBoundingClientRect();return r.bottom>0&&r.top<innerHeight}; st.classList.toggle('on', !vis(c1)&&!vis(c2));},400);

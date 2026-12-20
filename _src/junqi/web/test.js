@@ -90,5 +90,39 @@ g = blank(); g.rail = 'three'; put(g, 0, 7, 0, '工兵'); ok(has(g, 7, 0, 6, 2),
   const e2 = J.play(g, { from: n2, to: mine.at });
   ok(e2.result === 'both' && !mine.alive && !atk[1].alive, '實戰：第二次踩地雷，地雷爆掉、排長也陣亡');
 }
+
+// ---- 12/20 David 問的規則逐條確認 ----
+{
+  const blank = () => { const g = J.newGame({ seed: 3 }); for (const p of g.pieces) { p.alive = false; } g.board.fill(null); g.turn = 0; return g; };
+  const put = (g, side, kind, R, C) => { const n = J.id(R, C); const p = { id: g.pieces.length, side, kind, at: n, alive: true, known: false, moved: false }; g.pieces.push(p); g.board[n] = p.id; return p; };
+  const tos = (g, n) => J.movesFrom(g, n).map((m) => m.to);
+  // 大本營：裡面的棋子（包含軍旗、也包含其他棋子）都不能動
+  { const g = blank(); const hq = [...J.HQ].find((n) => J.toLocal(n).side === 0); const [R, C] = J.RC(hq);
+    put(g, 0, '軍旗', R, C); ok(J.movesFrom(g, hq).length === 0, '大本營的軍旗不能動');
+    g.board[hq] = null; g.pieces[g.pieces.length - 1].alive = false; put(g, 0, '司令', R, C); ok(J.movesFrom(g, hq).length === 0, '放在大本營的司令也不能動'); }
+  // 軍旗哪裡都不能動、不能放行營
+  { const camp = [...J.CAMP].find((n) => J.toLocal(n).side === 0); ok(!J.canPlace(0, camp, '軍旗'), '軍旗不能放行營'); ok(!J.canPlace(0, camp, '排長'), '開局行營要空著（任何棋子都不能放）'); }
+  // 對手可以走進我方的行營；在行營裡的棋子不能被攻擊
+  { const g = blank(); const camp = [...J.CAMP].find((n) => J.toLocal(n).side === 0 && J.toLocal(n).r === 1); const [R, C] = J.RC(camp);
+    put(g, 1, '排長', R - 1, C); g.turn = 1; ok(tos(g, J.id(R - 1, C)).includes(camp), '敵人可以走進我方的行營');
+    put(g, 0, '工兵', R, C); ok(!J.movesFrom(g, J.id(R - 1, C)).some((m) => m.to === camp), '行營裡的棋子不能被攻擊'); }
+  // 鐵路：一般棋子只能直走、不能轉彎；工兵可以轉彎
+  { const g = blank(); put(g, 0, '軍長', 10, 0); // 我方第五排最左邊（鐵路轉角）
+    const t = tos(g, J.id(10, 0));
+    ok(t.includes(J.id(10, 4)) && t.includes(J.id(6, 0)), '一般棋子在鐵路上可以直走很遠');
+    ok(!t.includes(J.id(6, 4)) && !t.includes(J.id(6, 2)), '一般棋子在鐵路上不能轉彎');
+    const g2 = blank(); put(g2, 0, '工兵', 10, 0); const t2 = tos(g2, J.id(10, 0));
+    ok(t2.includes(J.id(6, 4)) && t2.includes(J.id(6, 2)), '工兵在鐵路上可以轉彎'); }
+  // 工兵碰到軍旗就奪旗、贏棋
+  { const g = blank(); put(g, 0, '工兵', 6, 1); put(g, 1, '軍旗', 5, 1);
+    // 6,1 和 5,1 之間是山界（不通），改從同一邊示範：敵方軍旗在大本營，工兵在旁邊
+    const g3 = blank(); const hq = [...J.HQ].find((n) => J.toLocal(n).side === 1); const [R, C] = J.RC(hq); put(g3, 1, '軍旗', R, C); put(g3, 0, '工兵', R + 1, C); put(g3, 1, '排長', 3, 0);
+    const mv = J.movesFrom(g3, J.id(R + 1, C)).find((m) => m.to === hq); ok(!!mv && mv.attack, '工兵可以攻擊大本營的軍旗');
+    const ev = J.play(g3, mv); ok(ev.result === 'flag' && g3.over && g3.over.winner === 0, '工兵拿到軍旗就贏'); }
+  // 佈陣：地雷只能最後兩排、炸彈不能第一排
+  { let okm = true, okb = true; for (let n = 0; n < 60; n++) { const L = J.toLocal(n); if (L.side !== 0 || J.CAMP.has(n)) continue;
+      if (J.canPlace(0, n, '地雷') !== (L.r >= 4)) okm = false; if (J.canPlace(0, n, '炸彈') !== (L.r >= 1)) okb = false; }
+    ok(okm, '地雷只能放最後兩排'); ok(okb, '炸彈不能放第一排'); }
+}
 console.log((n - fails) + '/' + n + ' 項通過');
 process.exit(fails ? 1 : 0);

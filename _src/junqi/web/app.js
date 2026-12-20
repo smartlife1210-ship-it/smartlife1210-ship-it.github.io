@@ -5,7 +5,10 @@
   const RED = '#8E2226', RED_D = '#5E1214', BLUE = '#22406F', BLUE_D = '#122746';
   const HC = A.HC;
   const $ = (q) => document.querySelector(q);
-  const FAST = () => window.__fast ? 0.05 : 1;
+  // 大字模式（給長輩）：字和棋子上的字放大、動畫放慢一點；記在手機裡
+  let BIG = false; try { BIG = localStorage.getItem('jq-big') === '1'; } catch (e) {}
+  document.documentElement.classList.toggle('bigtxt', BIG);
+  const FAST = () => window.__fast ? 0.05 : BIG ? 1.35 : 1;
   const wait = (ms) => new Promise((r) => setTimeout(r, ms * FAST()));
 
   // ---------- 鏡頭（和設計稿同一套透視） ----------
@@ -57,8 +60,8 @@
     } else {
       const lab = kind === '司令' ? '司令' : kind;
       face = `<div class="fc" style="height:${h}px;border-radius:${7 * s}px;background:linear-gradient(#F6EEDA,#E3D3AC);box-shadow:inset 0 0 0 ${1.5 * s}px ${BRASS_D},inset 0 0 0 ${3.5 * s}px #F6EEDA,inset 0 0 0 ${4.5 * s}px ${c}">
-        <div style="position:absolute;left:50%;top:${3 * s}px;transform:translateX(-50%)">${faceSvg(kind, side, 25 * s)}</div>
-        <div class="lb" style="bottom:${8.5 * s}px;font-size:${17 * s}px;color:${d}">${lab}</div></div>`;
+        <div style="position:absolute;left:50%;top:${(BIG ? 2 : 3) * s}px;transform:translateX(-50%)">${faceSvg(kind, side, (BIG ? 19 : 25) * s)}</div>
+        <div class="lb" style="bottom:${(BIG ? 6 : 8.5) * s}px;font-size:${(BIG ? (lab.length > 1 ? 21 : 24) : 17) * s}px;color:${d}">${lab}</div></div>`;
     }
     const top = `<div class="tp" style="left:${1 * s}px;right:${1 * s}px;bottom:${h - 4 * s}px;height:${t + 4 * s}px;border-radius:${7 * s}px ${7 * s}px 0 0;background:linear-gradient(#D8C08A,${BRASS_D})"></div>`;
     const sh = `<div class="sh" style="left:${-3 * s}px;right:${-3 * s}px;bottom:${-5 * s}px;height:${10 * s}px;filter:blur(${2.5 * s}px)"></div>`;
@@ -269,6 +272,8 @@ ${sndBtn()}<div class="toast" id="toast"></div>
       <div class="sub dec">佈陣・交鋒・奪旗</div>
       <div class="trio">${faceSvg('軍長', 0, 84)}${faceSvg('司令', 0, 120)}${faceSvg('軍旗', 0, 84)}</div>
       <div class="panel">
+        <div class="lab">字的大小</div>
+        <div class="seg" id="fs"><button data-b="0" class="${BIG ? '' : 'on'}">一般</button><button data-b="1" class="${BIG ? 'on' : ''}">大字（長輩適用）</button></div>
         <div class="lab">碰撞之後</div>
         <div class="seg" id="rv"><button data-r="1" class="${S.reveal ? 'on' : ''}">贏的翻開</button><button data-r="0" class="${!S.reveal ? 'on' : ''}">裁判模式（不翻開）</button></div>
         <div class="lab">鐵路怎麼走</div>
@@ -288,6 +293,7 @@ ${sndBtn()}<div class="toast" id="toast"></div>
     $('#net').onclick = () => lobby();
     $('#rules1').onclick = showRules;
     $('#rec1').onclick = showRecord;
+    $('#fs').onclick = (e) => { const b = e.target.closest('button'); if (!b) return; BIG = b.dataset.b === '1'; try { localStorage.setItem('jq-big', BIG ? '1' : '0'); } catch (er) {} document.documentElement.classList.toggle('bigtxt', BIG); startScreen(); toast(BIG ? '大字模式開了' : '改回一般大小'); };
     $('#shb').onclick = doShare; $('#shl').addEventListener('click', () => gcEvent('junqi-share-line'));
     bindSnd();
   }
@@ -676,7 +682,13 @@ ${sndBtn()}<div class="toast" id="toast"></div>
     await doMove(m);
     S.busy = false;
     if (S.g.over) return endGame();
-    render();
+    render(); turnBanner();
+  }
+  // 大字模式：輪到你時畫面中間跳出「輪到你了」
+  function turnBanner() {
+    if (!BIG || !S.g || S.g.over || S.g.turn !== 0 || S.phase !== 'play') return;
+    let b = $('#tban'); if (!b) { b = document.createElement('div'); b.id = 'tban'; b.className = 'tban'; $('#app').appendChild(b); }
+    b.textContent = '輪到你了'; b.classList.remove('on'); void b.offsetWidth; b.classList.add('on');
   }
   async function doMove(m) {
     const g = S.g;
@@ -988,7 +1000,7 @@ ${sndBtn()}<div class="toast" id="toast"></div>
         const m = J.movesFrom(S.g, f).find((x) => x.to === t);
         const p = J.pieceAt(S.g, f);
         if (!m || !p || p.side !== 1) { toast('對手的步驟對不上，這局先結束', 3000); S.g.over = { winner: null, why: 'stuck' }; break; }
-        o.oppApplied++; S.busy = true; S.sel = null; S.moves = [];
+        o.oppApplied++; S.busy = true; S.sel = null; S.moves = []; setTimeout(turnBanner, 0);
         await doMove(m);
         S.busy = false;
       }

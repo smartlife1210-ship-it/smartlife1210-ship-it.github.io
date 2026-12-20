@@ -336,6 +336,32 @@ button.pulse{animation:pulse 1.1s infinite}
 .shmsg{position:relative;min-height:18px;margin-top:6px;text-align:center;font-size:13px;color:#E7C977;font-weight:700}
 .views{position:relative;display:flex;align-items:center;justify-content:center;gap:6px;margin-top:2px;font-size:13px;color:#C9BD9C;font-weight:700}
 .views[hidden]{display:none}
+
+/* ===== 大字模式（長輩適用） ===== */
+html.bigtxt .lab{font-size:16px}
+html.bigtxt .seg button{font-size:16px;min-height:50px}
+html.bigtxt .big{font-size:22px!important;min-height:64px}
+html.bigtxt .txt{font-size:18px}
+html.bigtxt .foot,html.bigtxt .views{font-size:15px}
+html.bigtxt .share .sh{font-size:17px;min-height:52px}
+html.bigtxt .hud .nm b{font-size:19px}
+html.bigtxt .hud .sub2,html.bigtxt #mest,html.bigtxt #aist{font-size:15.5px}
+html.bigtxt .turn{font-size:17px;padding:8px 16px}
+html.bigtxt .row2 button{font-size:18px;min-height:54px}
+html.bigtxt .rules .rbody,html.bigtxt .rules .rbody p{font-size:17px;line-height:1.75}
+html.bigtxt .rules .rh{font-size:24px}
+html.bigtxt .rbtn button{font-size:18px;min-height:56px}
+html.bigtxt .toast{font-size:19px;padding:12px 20px}
+html.bigtxt .stl .tx b{font-size:19px}html.bigtxt .stl .tx em{font-size:14.5px;white-space:normal}html.bigtxt .stl .tx small{font-size:13.5px}
+html.bigtxt .cmdr{font-size:16px}
+html.bigtxt .end .ew{font-size:40px}html.bigtxt .eb button{font-size:18px;min-height:56px}
+html.bigtxt .glog li{font-size:16px}html.bigtxt .glog .sdh,html.bigtxt .side .sdh{font-size:21px}html.bigtxt .side h4{font-size:16px}
+html.bigtxt .tg.mv{box-shadow:0 0 0 4px rgba(255,214,90,.95),0 0 18px rgba(255,214,90,.8)}
+html.bigtxt.desk #zin,html.bigtxt.desk #zout,html.bigtxt.desk #zfit,html.bigtxt.desk #zme{display:none}
+.tban{position:absolute;left:50%;top:42%;z-index:90;transform:translate(-50%,-50%) scale(.8);opacity:0;pointer-events:none;padding:18px 40px;border-radius:18px;background:rgba(20,24,14,.88);border:2px solid #E7C977;color:#F3E2B0;font-family:'Noto Serif TC',serif;font-size:40px;font-weight:900;letter-spacing:6px;white-space:nowrap;box-shadow:0 10px 40px rgba(0,0,0,.5)}
+.tban.on{animation:tban 1.6s ease forwards}
+@keyframes tban{0%{opacity:0;transform:translate(-50%,-50%) scale(.8)}15%{opacity:1;transform:translate(-50%,-50%) scale(1)}75%{opacity:1}100%{opacity:0;transform:translate(-50%,-50%) scale(1)}}
+@media (prefers-reduced-motion:reduce){.tban.on{animation:none;opacity:1}}
 </style>
 </head>
 <body>

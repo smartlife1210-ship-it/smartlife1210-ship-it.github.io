@@ -9,6 +9,7 @@
   let BIG = false; try { BIG = localStorage.getItem('jq-big') === '1'; } catch (e) {}
   document.documentElement.classList.toggle('bigtxt', BIG);
   const FAST = () => window.__fast ? 0.05 : BIG ? 1.35 : 1;
+  function setBig(v) { BIG = !!v; try { localStorage.setItem('jq-big', BIG ? '1' : '0'); } catch (er) {} document.documentElement.classList.toggle('bigtxt', BIG); }
   const wait = (ms) => new Promise((r) => setTimeout(r, ms * FAST()));
 
   // ---------- 鏡頭（和設計稿同一套透視） ----------
@@ -293,7 +294,7 @@ ${sndBtn()}<div class="toast" id="toast"></div>
     $('#net').onclick = () => lobby();
     $('#rules1').onclick = showRules;
     $('#rec1').onclick = showRecord;
-    $('#fs').onclick = (e) => { const b = e.target.closest('button'); if (!b) return; BIG = b.dataset.b === '1'; try { localStorage.setItem('jq-big', BIG ? '1' : '0'); } catch (er) {} document.documentElement.classList.toggle('bigtxt', BIG); startScreen(); toast(BIG ? '大字模式開了' : '改回一般大小'); };
+    $('#fs').onclick = (e) => { const b = e.target.closest('button'); if (!b) return; setBig(b.dataset.b === '1'); startScreen(); toast(BIG ? '大字模式開了' : '改回一般大小'); };
     $('#shb').onclick = doShare; $('#shl').addEventListener('click', () => gcEvent('junqi-share-line'));
     bindSnd();
   }
@@ -366,7 +367,7 @@ ${sndBtn()}<div class="toast" id="toast"></div>
       <div class="bg">${A.board}</div><div id="layer"></div>
     </div></div></div>
     <div class="hud top"><div class="av b">${faceSvg(ak, 1, 46)}</div><div class="nm"><b>${an}</b><span class="tag">${S.online ? '連線對手' : otag}</span><div class="sub2" id="aist">準備中</div></div><div class="cnt" id="aicnt"></div></div>
-    <div class="zoom"><button id="zin" aria-label="放大">＋</button><button id="zout" aria-label="縮小">－</button><button id="zfit" aria-label="看整張棋盤" class="sm">全部</button><button id="zme" aria-label="回到我方" class="sm">我方</button>${sndBtn()}</div>
+    <div class="zoom"><button id="zin" aria-label="放大">＋</button><button id="zout" aria-label="縮小">－</button><button id="zfit" aria-label="看整張棋盤" class="sm">全部</button><button id="zme" aria-label="回到我方" class="sm">我方</button><button id="zbig" class="sm${BIG ? ' on' : ''}" aria-label="${BIG ? '大字模式開著，點一下改回一般' : '打開大字模式'}">大字</button>${sndBtn()}</div>
     <div class="toast" id="toast"></div>
     <div class="hud bot"><div class="glog" id="glog"></div><div class="row1"><div class="av r">${faceSvg('連長', 0, 46)}</div><div class="nm"><b>${S.online ? esc(S.online.nick) : NICK ? esc(NICK) : '你'}</b><div class="sub2" id="mest"></div></div><div class="turn" id="turn"></div></div>
       <div class="row2" id="ctl"></div></div>
@@ -376,6 +377,12 @@ ${sndBtn()}<div class="toast" id="toast"></div>
     $('#zfit').onclick = () => { const vp = $('#vp'); zoom(Math.max(.5, (vp.clientHeight - 20) / HC), true); vp.scrollTop = 0; };
     $('#zme').onclick = () => { zoom(fitW()); scrollMe(); };
     pinch($('#vp')); bindSnd();
+    $('#zbig').onclick = () => {
+      setBig(!BIG); const b = $('#zbig'); b.classList.toggle('on', BIG); b.setAttribute('aria-label', BIG ? '大字模式開著，點一下改回一般' : '打開大字模式');
+      render(); if (S.phase === 'setup' && S.place === 'manual') setupPanel();
+      const h = hudBot(); S.lastHud = h; zoom(S.sc, true);
+      toast(BIG ? '大字模式開了' : '改回一般大小');
+    };
     $('#layer').onclick = onBoardClick;
   }
   // 底部面板擋住的高度；棋盤最下面一排（我方後排）的位置

@@ -1,6 +1,0 @@
-<!doctype html><meta name="robots" content="noindex"><script>
-const ok=['https://business.facebook.com'];
-addEventListener('message',async e=>{if(!ok.includes(e.origin)||!/^n[1-5]\.mp4$/.test(e.data&&e.data.want))return;
-const b=await(await fetch(e.data.want)).arrayBuffer();e.source.postMessage({tkfile:e.data.want,buf:b},e.origin,[b]);});
-parent.postMessage({tkready:1},'https://business.facebook.com');
-</script>

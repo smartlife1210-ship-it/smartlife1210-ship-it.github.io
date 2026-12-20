@@ -1,0 +1,143 @@
+<!doctype html>
+<html lang="zh-Hant-TW">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>紅包記帳 App「包你記得」｜誰包多少一本記，免費、不用註冊</title>
+<meta name="description" content="過年紅包、喜帖禮金誰包多少，用「包你記得」一本記清楚。過年紅包預算表、換新鈔張數、親戚稱謂（含台語）都有，免費、不用註冊。">
+<link rel="canonical" href="https://smartlife1210-ship-it.github.io/hongbaoben/app/">
+<meta property="og:type" content="website">
+<meta property="og:title" content="紅包記帳 App「包你記得」｜誰包多少一本記，免費、不用註冊">
+<meta property="og:description" content="過年紅包、喜帖禮金誰包多少，用「包你記得」一本記清楚。過年紅包預算表、換新鈔張數、親戚稱謂（含台語）都有，免費、不用註冊。">
+<meta property="og:url" content="https://smartlife1210-ship-it.github.io/hongbaoben/app/">
+<meta property="og:image" content="https://smartlife1210-ship-it.github.io/hongbaoben/press/share-card.jpg">
+<meta property="og:locale" content="zh_TW">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#B3261E">
+<meta name="apple-itunes-app" content="app-id=6841774947">
+<link rel="icon" href="/hongbaoben/press/app-icon.png">
+<link rel="apple-touch-icon" href="/hongbaoben/press/app-icon.png">
+<style>
+:root{--red:#B3261E;--red2:#8E1B15;--gold:#E8B04A;--gold2:#F6C96E;--bg:#FBF6EC;--card:#fff;--ink:#2A1A14;--muted:#6B5248;--line:#EAD9BC;--soft:#F3E3C7;--tint:#FBE3DF;--green:#1F6B45}
+*{box-sizing:border-box;min-width:0}html{-webkit-text-size-adjust:100%;scroll-padding-top:80px}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,"PingFang TC","Noto Sans TC","Microsoft JhengHei",sans-serif;font-size:17px;line-height:1.65;overflow-x:clip}
+a{color:var(--red)}
+.in{max-width:1200px;margin:0 auto;padding:0 24px}
+.top{background:var(--red2);color:#fff}
+.top .in{display:flex;align-items:center;gap:22px;min-height:56px}
+.brand{color:#fff;text-decoration:none;font-weight:800;font-size:20px;display:flex;align-items:center;gap:10px;flex:none}
+.brand img{width:32px;height:32px;border-radius:8px}
+.tabs{background:var(--red);position:sticky;top:0;z-index:5;box-shadow:0 6px 14px -10px rgba(0,0,0,.35)}
+.tabs .in{display:flex;gap:6px;padding-top:6px}
+.tabs a{display:flex;align-items:center;gap:8px;color:#fff;text-decoration:none;font-size:18px;font-weight:700;padding:12px 22px;border-radius:14px 14px 0 0;white-space:nowrap;background:rgba(255,255,255,.14)}
+.tabs a svg{width:21px;height:21px}
+.tabs a:hover{background:rgba(255,255,255,.26)}
+.tabs a.on{background:var(--bg);color:var(--red)}
+.tabbar{display:none}
+.dl{margin-left:auto;flex:none;background:var(--gold2);color:#2A1A14;font-weight:800;font-size:15px;border-radius:999px;padding:8px 16px;text-decoration:none;white-space:nowrap}
+.hero{background:var(--red);color:#fff;padding:30px 0 22px}
+.hero .in{display:flex;align-items:center;gap:32px}
+.ht{flex:1}
+h1{font-size:clamp(26px,3.4vw,42px);line-height:1.2;margin:0 0 10px;text-wrap:balance}
+.hero p{margin:0;color:#FFE9C7;font-size:17px}
+.eve{flex:none;background:var(--red2);border:1.5px solid var(--gold);border-radius:18px;padding:16px 26px;text-align:center;color:#FFE9C7;font-size:15px}
+.eve b{display:block;font-size:56px;line-height:1.05;color:#fff;font-family:Georgia,"Songti TC",serif}
+.wrap{max-width:1200px;margin:0 auto;padding:26px 24px 10px;display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:36px;align-items:start}
+aside{align-self:stretch}
+aside .side{position:sticky;top:80px;display:grid;gap:14px}
+.side .box{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px}
+.side .box b{display:block;margin-bottom:6px}
+.side .box a.t{display:block;padding:7px 0;border-top:1px solid var(--line);text-decoration:none;font-weight:600}
+.side .box a.t:first-of-type{border-top:none}
+.side .app{background:var(--red);color:#fff;border-radius:16px;padding:18px;text-decoration:none;display:block}
+.side .app span{color:#FFE9C7;font-size:14px;display:block;margin:4px 0 10px}
+.side .app i{font-style:normal;background:var(--gold2);color:#2A1A14;font-weight:800;border-radius:999px;padding:5px 14px;font-size:14px}
+h2{font-size:24px;margin:34px 0 12px}
+h3{font-size:18px;margin:18px 0 8px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px 20px;margin:12px 0}
+.answer{border:2px solid var(--gold);margin-top:0}
+table{width:100%;border-collapse:collapse;font-size:16px}
+th,td{text-align:left;padding:10px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+th{color:var(--muted);font-weight:600;font-size:14px}
+td.amt{color:var(--red);font-weight:700}
+.muted{color:var(--muted);font-size:14px}
+.big{font-size:clamp(30px,4vw,44px);font-weight:800;color:var(--red);line-height:1.2}
+.cta{display:flex;align-items:center;gap:20px;text-decoration:none;background:var(--red);color:#fff;border-radius:18px;padding:22px 26px;margin:34px 0 10px}
+.cta div{flex:1}
+.cta b{display:block;font-size:21px}
+.cta span{color:#FFE9C7;font-size:16px}
+.cta .btn{flex:none;background:var(--gold2);color:#2A1A14;font-weight:800;border-radius:999px;padding:10px 20px;white-space:nowrap}
+.links{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}
+.links a{background:var(--card);border:1px solid var(--line);border-radius:999px;padding:6px 14px;text-decoration:none;font-size:15px}
+footer{background:var(--red2);color:#FFE9C7;margin-top:40px;padding:26px 0 34px;font-size:15px;text-align:center}
+footer a{color:#fff;font-weight:700}
+footer p{margin:6px 0}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.stepbtn,.agebtn,.seg button{font:inherit;font-size:17px;border:1.5px solid var(--line);background:var(--card);color:var(--ink);border-radius:12px;padding:10px 14px;cursor:pointer;min-height:44px}
+.stepbtn{min-width:84px}.stepbtn:hover,.seg button:hover{border-color:var(--red)}
+.stepbtn:disabled{opacity:.4}
+.seg{display:flex;gap:8px;margin:6px 0 14px;flex-wrap:wrap}
+.seg button{flex:1;min-width:90px}
+.seg button.on,.agebtn.on{border-color:var(--red);background:var(--tint);color:var(--red);font-weight:700}
+.chainbtn{font:inherit;border:none;background:var(--tint);color:var(--red);border-radius:8px;padding:2px 8px;cursor:pointer;font-weight:700}
+.relbig{font-size:clamp(34px,5vw,54px);font-weight:800;color:var(--red);line-height:1.2}
+.quip{color:var(--green);font-weight:700}
+.calc{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:28px;align-items:start}
+.phr{display:flex;flex-wrap:wrap;gap:8px}
+.phr button{font:inherit;font-size:16px;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:6px 12px;cursor:pointer;color:var(--ink)}
+.phr button:hover{border-color:var(--red)}
+.phr button.ok{border-color:var(--green);color:var(--green)}
+input{font:inherit;font-size:17px;border:1.5px solid var(--line);border-radius:10px;padding:8px 10px;background:#fff;color:var(--ink);width:100%}
+.row{display:grid;grid-template-columns:1.3fr 1fr .8fr 40px;gap:8px;align-items:center;margin:6px 0}
+.row button{font:inherit;border:none;background:none;color:var(--muted);font-size:20px;cursor:pointer}
+.g2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 20px}
+.g3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0 16px}
+.g3 table{font-size:14px}.g3 th,.g3 td{padding:8px 5px}
+.tools{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin-top:16px}
+.tools a{display:block;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px;text-decoration:none;color:var(--ink)}
+.tools a:hover{border-color:var(--red)}
+.tools a b{color:var(--red);display:block;font-size:18px}
+.tools a span{font-size:15px;color:var(--muted)}
+.shots{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:26px 22px;margin-top:26px}
+.shots figure{margin:0}.shots img{display:block;width:100%;max-width:300px;height:auto;border-radius:22px;border:1px solid var(--line)}
+.shots figcaption{margin-top:10px;font-size:15px;color:var(--muted);max-width:300px}.shots figcaption b{display:block;color:var(--ink);font-size:17px}
+.mob{display:none}
+@media (max-width:1000px){.wrap{grid-template-columns:minmax(0,1fr)}aside{display:none}.mob{display:block}.tabs{display:none}.hero{padding-bottom:30px}.g3{grid-template-columns:minmax(0,1fr)}.tools{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:1000px){body{padding-bottom:76px}.tabbar{display:grid;grid-template-columns:repeat(5,1fr);position:fixed;left:0;right:0;bottom:0;z-index:6;background:#fff;border-top:1px solid var(--line);box-shadow:0 -4px 16px rgba(0,0,0,.08);padding:6px 4px calc(6px + env(safe-area-inset-bottom))}.tabbar a{display:flex;flex-direction:column;align-items:center;gap:2px;text-decoration:none;color:var(--muted);font-size:13px;font-weight:700;padding:4px 0;border-radius:12px}.tabbar a svg{width:26px;height:26px}.tabbar a.on{color:var(--red);background:var(--tint)}}
+@media (max-width:700px){.in,.wrap{padding-left:16px;padding-right:16px}.hero{padding:18px 0 22px}.hero .in{flex-direction:column;align-items:stretch;gap:14px}.eve{display:flex;align-items:baseline;gap:8px;padding:10px 16px;justify-content:center}.eve b{display:inline;font-size:32px}.g2,.calc{grid-template-columns:minmax(0,1fr)}.tools{grid-template-columns:minmax(0,1fr)}.cta{flex-direction:column;align-items:flex-start}.dl{font-size:14px;padding:6px 12px}.brand{font-size:18px}}
+</style>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"包你記得要錢嗎？","acceptedAnswer":{"@type":"Answer","text":"所有功能都免費，沒有訂閱。"}},{"@type":"Question","name":"包你記得有安卓版嗎？","acceptedAnswer":{"@type":"Answer","text":"iPhone 已開放下載；安卓版正在測試，預計 1 月在 Google Play 推出。"}},{"@type":"Question","name":"紅包紀錄會上傳嗎？","acceptedAnswer":{"@type":"Answer","text":"不會，紀錄只存在你的手機，也不用註冊。"}}]}</script>
+</head>
+<body>
+<div class="top"><div class="in"><a class="brand" href="/hongbaoben/"><img src="/hongbaoben/press/app-icon.png" alt="">包你記得</a><a class="dl" href="https://apps.apple.com/tw/app/id6841774947">iPhone 免費下載</a></div></div>
+<header class="hero"><div class="in"><div class="ht"><h1>紅包記帳 App：<span style="display:inline-block">誰包多少，一本記清楚</span></h1><p>包你記得・免費・不用註冊・紀錄只存在你的手機</p></div><div class="eve">離除夕還有<b class="cdn">47</b>天・2/5（五）</div></div></header>
+<nav class="tabs" aria-label="主選單"><div class="in"><a href="/hongbaoben/"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z"/></svg>首頁</a><a href="/hongbaoben/hongbao-2027/"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M5 8l7 4 7-4"/><circle cx="12" cy="12" r="1.6"/></svg>該包多少</a><a href="/hongbaoben/relatives/"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="8" cy="8" r="3"/><circle cx="17" cy="9" r="2.5"/><path d="M2.5 20c.5-4 3-6 5.5-6s5 2 5.5 6M14 20c.3-3 1.6-4.5 3-4.5s2.7 1.5 3 4.5"/></svg>稱謂</a><a href="/hongbaoben/greetings/"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5h16v11H9l-5 4z"/><path d="M8 9h8M8 12h5"/></svg>吉祥話</a><a href="/hongbaoben/app/" class="on"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 3h12a2 2 0 0 1 2 2v16H7a2 2 0 0 1-2-2z"/><path d="M5 17a2 2 0 0 1 2-2h12M9 7h6M9 10h4"/></svg>下載 App</a></div></nav>
+<div class="wrap">
+<main>
+
+<a class="cta" href="https://apps.apple.com/tw/app/id6841774947" style="margin-top:0"><div><b>iPhone 已開放下載，安卓版預計 1 月推出</b><span>免費。App Store 搜尋「誰包多少」也找得到。</span></div><span class="btn">iPhone 免費下載 ›</span></a>
+<div class="shots"><figure><img src="/hongbaoben/app/home.jpg" alt="包你記得：誰包多少，一本記清楚" width="585" height="1266" loading="lazy"><figcaption><b>誰包多少，一本記清楚</b>收到、包出各記一筆，今年多包還是多收，打開就看得到。</figcaption></figure><figure><img src="/hongbaoben/app/plan.jpg" alt="包你記得：過年紅包預算表" width="585" height="1266" loading="lazy"><figcaption><b>過年紅包預算表</b>名單列好自動加總，連新鈔要換幾張、紅包袋要幾個都算好。</figcaption></figure><figure><img src="/hongbaoben/app/person.jpg" alt="包你記得：每個人的往來都在" width="585" height="1266" loading="lazy"><figcaption><b>每個人的往來都在</b>去年他包多少、你包多少，回包時翻一下就知道。</figcaption></figure><figure><img src="/hongbaoben/app/rel.jpg" alt="包你記得：親戚怎麼叫，台語也有" width="585" height="1266" loading="lazy"><figcaption><b>親戚怎麼叫，台語也有</b>按「媽媽」「弟弟」，馬上知道叫舅舅、台語叫阿舅。</figcaption></figure></div>
+<h2>常見問題</h2>
+<div class="card">
+<p><b>要錢嗎？</b><br>所有功能都免費，沒有訂閱。</p>
+<p><b>要註冊嗎？資料會上傳嗎？</b><br>不用註冊。紅包紀錄只存在你的手機，不會上傳；要換手機時，可以自己存一份備份檔帶走。</p>
+<p><b>有安卓版嗎？</b><br>安卓版正在測試，預計 1 月在 Google Play 推出。</p>
+<p><b>除了過年還能記什麼？</b><br>喜帖、滿月、壽宴的禮金也可以記。</p>
+</div>
+<a class="cta" href="https://apps.apple.com/tw/app/id6841774947"><div><b>想記住誰包多少？</b><span>App Store 搜尋「誰包多少」，用「包你記得」一筆一筆記下來，明年就知道該包多少。<br>iPhone 已開放下載，安卓版預計 1 月推出。</span></div><span class="btn">iPhone 免費下載 ›</span></a>
+<div class="mob"><h2>其他紅包小工具</h2><nav class="links"><a href="/hongbaoben/">首頁</a><a href="/hongbaoben/hongbao-2027/">該包多少</a><a href="/hongbaoben/relatives/">稱謂</a><a href="/hongbaoben/greetings/">吉祥話</a></nav></div>
+</main>
+<aside><div class="side">
+<a class="app" href="https://apps.apple.com/tw/app/id6841774947"><b>想記住誰包多少？</b><span>App Store 搜尋「誰包多少」<br>iPhone 已開放下載<br>安卓版預計 1 月推出</span><i>iPhone 免費下載 ›</i></a>
+<div class="box"><b>紅包小工具</b><a class="t" href="/hongbaoben/">首頁</a><a class="t" href="/hongbaoben/hongbao-2027/">該包多少</a><a class="t" href="/hongbaoben/relatives/">稱謂</a><a class="t" href="/hongbaoben/greetings/">吉祥話</a></div>
+</div></aside>
+</div>
+<footer><div class="in">
+<p>想看更多生活理財小知識？<a href="https://www.youtube.com/@smartlife1210">來看思潮行者 ›</a></p>
+<p>包你記得・思潮行者工作室出品・資料更新 2026/12/20</p>
+</div></footer>
+<nav class="tabbar" aria-label="主選單"><a href="/hongbaoben/"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z"/></svg>首頁</a><a href="/hongbaoben/hongbao-2027/"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M5 8l7 4 7-4"/><circle cx="12" cy="12" r="1.6"/></svg>該包多少</a><a href="/hongbaoben/relatives/"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="8" cy="8" r="3"/><circle cx="17" cy="9" r="2.5"/><path d="M2.5 20c.5-4 3-6 5.5-6s5 2 5.5 6M14 20c.3-3 1.6-4.5 3-4.5s2.7 1.5 3 4.5"/></svg>稱謂</a><a href="/hongbaoben/greetings/"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5h16v11H9l-5 4z"/><path d="M8 9h8M8 12h5"/></svg>吉祥話</a><a href="/hongbaoben/app/" class="on"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 3h12a2 2 0 0 1 2 2v16H7a2 2 0 0 1-2-2z"/><path d="M5 17a2 2 0 0 1 2-2h12M9 7h6M9 10h4"/></svg>下載 App</a></nav>
+<script>(function(){var e=Date.parse("2027-02-05T00:00:00+08:00"),t=new Date(Date.now()+8*36e5),d=Math.max(0,Math.round((e-(Date.UTC(t.getUTCFullYear(),t.getUTCMonth(),t.getUTCDate())-8*36e5))/864e5));document.querySelectorAll(".cdn,#cd").forEach(function(x){x.textContent=d})})()</script>
+
+</body>
+</html>

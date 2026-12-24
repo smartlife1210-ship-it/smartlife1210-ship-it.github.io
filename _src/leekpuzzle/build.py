@@ -5,7 +5,7 @@
 角色圖來自 wafer-factory 的 puzzle-app/assets/chars（CHARS 環境變數可改路徑）。"""
 import json,sys,os,re,html
 from PIL import Image
-HERE=os.path.dirname(os.path.abspath(__file__)); OUT=sys.argv[1]; PV='--preview' in sys.argv
+HERE=os.path.dirname(os.path.abspath(__file__)); OUT=os.path.abspath(sys.argv[1]); PV='--preview' in sys.argv
 CHARS=os.environ.get('CHARS','/home/claude/pz11/puzzle-app/assets/chars')
 TODAY='2026/12/24'; ISO='2026-12-24'
 SITE='https://smartlife1210-ship-it.github.io/leekpuzzle/'
@@ -20,15 +20,16 @@ ICO={'':'<path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z"/>',
 'guide':'<path d="M4 5a2 2 0 0 1 2-2h13v18H6a2 2 0 0 1-2-2zM8 8h7M8 12h7"/>',
 'taigu-crash':'<path d="M3 5l6 7 4-4 8 10M21 12v6h-6"/>'}
 TABS=[('','首頁'),('practice','轉珠練習'),('characters','角色圖鑑'),('guide','攻略'),('taigu-crash','股災史')]
+def UP(cur): return '../'*len([x for x in cur.split('/') if x])
 def link(cur,to):
-  up='' if cur=='' else '../'
+  up=UP(cur)
   return (up+(to+'/' if to else '')+IDX) or './'
 def tabs(cur,ic):
-  return ''.join(f'<a href="{link(cur,t)}"{" class=on" if t==cur else ""}>'+(f'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">{ICO[t]}</svg>' if ic else '')+f'{n}</a>' for t,n in TABS)
+  return ''.join(f'<a href="{link(cur,t)}"{" class=on" if t==cur or (t and cur.startswith(t+"/")) else ""}>'+(f'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">{ICO[t]}</svg>' if ic else '')+f'{n}</a>' for t,n in TABS)
 GC="<script>if(/github\\.io$/.test(location.hostname)){var s=document.createElement('script');s.async=true;s.src='https://gc.zgo.at/count.js';s.dataset.goatcounter='https://shujingtong.goatcounter.com/count';document.body.appendChild(s)}</script>"
-def page(cur,title,desc,body,css='',js='',og=None,ld=None,typ='website',barcls=''):
-  up='' if cur=='' else '../'; url=SITE+(cur+'/' if cur else '')
-  crumbs=[] if cur=='' else [{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"韭菜轉珠","item":SITE},{"@type":"ListItem","position":2,"name":dict(TABS)[cur],"item":url}]}]
+def page(cur,title,desc,body,css='',js='',og=None,ld=None,typ='website',barcls='',img='og.jpg'):
+  up=UP(cur); url=SITE+(cur+'/' if cur else '')
+  crumbs=[] if cur=='' else [{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"韭菜轉珠","item":SITE},{"@type":"ListItem","position":2,"name":dict(TABS)[cur.split('/')[0]],"item":SITE+cur.split('/')[0]+'/'}]+([{"@type":"ListItem","position":3,"name":"最大跌點排行","item":url}] if '/' in cur else [])}]
   lds=''.join('<script type="application/ld+json">'+json.dumps(x,ensure_ascii=False,separators=(',',':'))+'</script>\n' for x in (ld or [])+crumbs)
   h=f'''<!doctype html>
 <html lang="zh-Hant-TW">
@@ -42,7 +43,7 @@ def page(cur,title,desc,body,css='',js='',og=None,ld=None,typ='website',barcls='
 <meta property="og:site_name" content="韭菜轉珠">
 <meta property="og:title" content="{e(og or title)}">
 <meta property="og:description" content="{e(desc)}">
-<meta property="og:image" content="{SITE}og.jpg">
+<meta property="og:image" content="{SITE}{img}">
 <meta property="og:url" content="{url}">
 <meta property="og:locale" content="zh_TW">
 <meta name="twitter:card" content="summary_large_image">
@@ -68,7 +69,7 @@ def page(cur,title,desc,body,css='',js='',og=None,ld=None,typ='website',barcls='
 '''
   p=os.path.join(OUT,cur); os.makedirs(p,exist_ok=True); open(os.path.join(p,'index.html'),'w').write(h)
 def get(cur,t,p,ct):
-  up='' if cur=='' else '../'
+  up=UP(cur)
   return f'<div class="get"><b class="t">{t}</b><p>{p}</p><a class="cta" data-goatcounter-click="leekpuzzle-download-{ct}" href="{app("web_"+ct)}"><img src="{up}icon.webp" alt="" width="34" height="34">韭菜轉珠・免費下載</a><span class="note">目前支援 iPhone，Android 版準備中</span></div>'
 def svg(k,s=30): return f'<svg class="orb" viewBox="-48 -48 96 96" width="{s}" height="{s}" aria-hidden="true">{D["runes"][k]}</svg>'
 def pic(src,dst,h):
@@ -99,10 +100,10 @@ home_css='''
 .shots{grid-template-columns:1fr 1fr;gap:10px}.six{grid-template-columns:repeat(3,1fr)}.six img{height:96px}.trust{grid-template-columns:1fr 1fr}
 .sticky{position:fixed;left:0;right:0;bottom:0;padding:10px 16px calc(10px + env(safe-area-inset-bottom));background:linear-gradient(transparent,rgba(16,8,30,.96) 35%);display:flex;justify-content:center;transform:translateY(120%);transition:transform .25s;z-index:10}.sticky.on{transform:none}.sticky .cta{margin:0;width:100%}}
 '''
-MORE={'practice':('img/p1.webp','轉珠練習','不用下載，網頁上直接轉，還能看電腦示範'),'characters':('img/c20.webp','角色圖鑑',f'{NC} 位角色的技能和龍頭技'),'guide':('img/b06.webp','攻略',f'新手怎麼玩、第 1～{OPEN} 章魔王怎麼打'),'taigu-crash':('img/b05.webp','台股股災史','1990 到 2025，每次跌多少')}
+MORE={'practice':('img/p1.webp','轉珠練習','不用下載，網頁上直接轉，還能看電腦示範'),'characters':('img/c20.webp','角色圖鑑',f'{NC} 位角色的技能和龍頭技'),'guide':('img/b06.webp','攻略',f'新手怎麼玩、第 1～{OPEN} 章魔王怎麼打'),'taigu-crash':('img/b05.webp','台股崩盤歷史','12 次股災，跌多少、多久漲回來')}
 def more(cur):
-  up='' if cur=='' else '../'
-  return '<div class="more">'+''.join(f'<a href="{link(cur,k)}"><img src="{up}{v[0]}" alt="" width="72" height="72" loading="lazy"><span><b>{v[1]}</b><span>{v[2]}</span></span></a>' for k,v in MORE.items() if k!=cur)+'</div>'
+  up=UP(cur)
+  return '<div class="more">'+''.join(f'<a href="{link(cur,k)}"><img src="{up}{v[0]}" alt="" width="72" height="72" loading="lazy"><span><b>{v[1]}</b><span>{v[2]}</span></span></a>' for k,v in MORE.items() if k!=cur.split('/')[0])+'</div>'
 faq=[('要錢嗎？','免費下載，遊戲裡沒有廣告。想買鑽石或通行證可以自己選，不買也能玩。'),
 ('不懂股票可以玩嗎？','可以。會把三顆同色的珠子排在一起就會玩，劇情會順便用白話講台股發生過什麼事。'),
 ('有 Android 版嗎？','目前支援 iPhone，Android 版準備中。'),
@@ -274,22 +275,16 @@ guide=f'''<h1>韭菜轉珠攻略：新手怎麼玩、每章魔王怎麼打</h1>
 <tr><td class="num">零股</td><td>打多痛都只扣 1 滴</td><td>多連擊、打全體，靠次數</td></tr>
 <tr><td class="num">漲跌幅</td><td>一回合最多掉一半的血</td><td>不用一次放完技能，分兩回合打</td></tr>
 <tr><td class="num">考題</td><td>沒做到題目，幾乎沒傷害</td><td>出戰前看「關卡情報」，照題目換隊伍</td></tr></table>
-<h2>第一部：台股歷史（第 1～10 章）</h2>'''+bs.split('<div class="bs" id="ch11">')[0]+f'''<p>想知道當年真的跌了多少？看<a href="{link('guide','taigu-crash')}">台股史上大跌整理</a>。</p><h2>第二部：產業鏈（第 11～{OPEN} 章）</h2><div class="bs" id="ch11">'''+bs.split('<div class="bs" id="ch11">')[1]+f'''
+<h2>第一部：台股歷史（第 1～10 章）</h2>'''+bs.split('<div class="bs" id="ch11">')[0]+f'''<p>想知道當年真的跌了多少？看<a href="{link('guide','taigu-crash')}">台股崩盤歷史</a>。</p><h2>第二部：產業鏈（第 11～{OPEN} 章）</h2><div class="bs" id="ch11">'''+bs.split('<div class="bs" id="ch11">')[1]+f'''
 {get('guide','看完了，換你打','一關大約 1～2 分鐘，先從 1-1 開始。','guide')}
 <h2>接著看</h2>{more('guide')}'''
 page('guide',f'韭菜轉珠攻略｜新手怎麼玩、屬性相剋、第 1～{OPEN} 章魔王打法',f'韭菜轉珠攻略：新手前三步、連擊傷害怎麼算、五個產業誰剋誰、敵人招式怎麼破，第 1～{OPEN} 章每個魔王的弱點和打法。',guide,gd_css)
 
-# ---------- 股災史（內文照原本的，只換外框）----------
-old=open(os.environ.get('CRASH',f'{HERE}/taigu-crash.src.html')).read()
-m=re.search(r'<main class="in">(.*?)</main>',old,re.S).group(1); src=re.search(r'<div class="src">.*',m,re.S).group(0); m=m[:m.index('<div class="game">')]
-desc=re.search(r'name="description" content="([^"]*)',old).group(1); ttl=re.search(r'<title>([^<]*)',old).group(1)
-page('taigu-crash',ttl,desc,f'<h1>台股史上大跌整理：從 1990 萬點崩盤到 2025 關稅股災</h1><p>每次跌多少、為什麼跌、後來怎麼回來，一頁看完。</p>{m}'
- +get('taigu-crash','把這幾次股災，做成一隻一隻的魔王','我是獨立開發者，做了一款轉珠遊戲「韭菜轉珠」。轉珠子、拚連擊，把當年的股災打回去。','crash')+src+f'<h2>接著看</h2>{more("taigu-crash")}',
- '.src{font-size:15px;color:#B3A6DC;margin-top:24px}.src a{color:var(--lav)}main{max-width:820px!important}',typ='article',og='台股史上大跌整理｜1990 萬點崩盤到 2025 關稅股災')
+exec(open(f'{HERE}/crash.py').read())
 
 # 練習頁的小圖：三顆珠子
 import cairosvg,io
 P1=('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200" width="200" height="200">'+''.join(f'<g transform="translate({x},{y}) scale({s})">{D["runes"][k]}</g>' for k,x,y,s in [('elec',58,60,1.05),('comm',142,60,1.05),('fin',100,135,1.15)])+'</svg>')
 Image.open(io.BytesIO(cairosvg.svg2png(bytestring=P1.encode(),output_width=200))).save(os.path.join(OUT,'img','p1.webp'),quality=88)
-open(os.path.join(OUT,'sitemap.xml'),'w').write('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'+''.join(f'  <url><loc>{SITE}{t+"/" if t else ""}</loc><lastmod>{ISO}</lastmod></url>\n' for t,_ in TABS)+'</urlset>\n')
+open(os.path.join(OUT,'sitemap.xml'),'w').write('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'+''.join(f'  <url><loc>{SITE}{t+"/" if t else ""}</loc><lastmod>{ISO}</lastmod></url>\n' for t in [x for x,_ in TABS]+['taigu-crash/top10'])+'</urlset>\n')
 print('完成',OUT,sum(os.path.getsize(os.path.join(r,f)) for r,_,fs in os.walk(os.path.join(OUT,'img')) for f in fs)//1024,'KB 圖')

@@ -94,9 +94,16 @@ home_css='''
 .six{display:grid;grid-template-columns:repeat(6,1fr);gap:10px;margin:14px 0}.six a{background:radial-gradient(circle at 50% 40%,#4A3489,#231742 72%);border:1px solid var(--line);border-radius:16px;padding:10px 6px 8px;text-align:center;color:#fff;font-weight:800;text-decoration:none}.six img{height:118px;width:100%;object-fit:contain;display:block}.six small{display:block;color:var(--lav);font-weight:500;font-size:13px}
 .trust{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}.trust div{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:12px 14px;font-size:15px;color:var(--lav)}.trust b{display:block;color:#fff;font-size:17px}
 .sticky{display:none}
+.stage{position:relative}.foe{position:absolute;right:-46px;top:-22px;width:190px;animation:fly 3.6s ease-in-out infinite}.foe img{width:100%;height:auto;display:block;filter:drop-shadow(0 8px 14px rgba(0,0,0,.6))}
+.say{position:absolute;right:92%;top:4px;background:#fff;color:#1A1420;font-weight:900;font-size:16px;white-space:nowrap;border-radius:14px;padding:5px 12px;border:3px solid #1A1420}.say:after{content:"";position:absolute;right:12px;bottom:-10px;border:6px solid transparent;border-top-color:#1A1420}
+@keyframes fly{50%{transform:translate(-6px,9px) rotate(-3deg)}}@media(prefers-reduced-motion:reduce){.foe{animation:none}}
+.vB,.ad .vA,.ad .foe{display:none}.ad .vB{display:inline}
+.sub{color:var(--lav);margin:-4px 0 14px}
+.want{display:grid;grid-template-columns:repeat(6,1fr);gap:14px}.want a{position:relative;background:linear-gradient(#F6E3B4,#E3C482);color:#3A2412;border:3px solid #5B3A1C;border-radius:8px;padding:8px 6px 10px;text-align:center;text-decoration:none;box-shadow:0 6px 14px rgba(0,0,0,.45)}.want .r0{transform:rotate(-1.4deg)}.want .r1{transform:rotate(1.2deg)}
+.want i{display:block;font-style:normal;font-weight:900;font-size:22px;letter-spacing:.3em;text-indent:.3em;color:#B3201E;line-height:1.2}.want img{width:100%;height:120px;object-fit:contain;display:block}.want b{display:block;font-size:17px;line-height:1.3;margin-top:4px}.want small{font-size:14px;color:#6B4522;font-weight:700}
 @media(max-width:760px){.top.home,.tabbar.home{display:none}body{padding-bottom:84px}
 .hero{display:flex;flex-direction:column;gap:0;padding:10px 0 0;text-align:center}.hero>div{width:100%}.hero .txt{display:contents}.q{order:-1;font-size:clamp(24px,7.2vw,32px);margin:0;line-height:1.25}
-.stage{margin:10px auto 0;width:fit-content!important}.stage video{height:min(58vh,640px)}.hero .cta{margin:14px auto 6px;width:100%;font-size:clamp(18px,5.4vw,22px)}.tags{justify-content:center;order:3;margin-top:4px}.tags span{font-size:13px;padding:2px 10px}.lead{order:4;font-size:16px;text-align:left;margin-top:16px}
+.stage{margin:14px auto 0;width:fit-content!important}.stage video{height:min(54vh,600px)}.foe{width:132px;right:-46px;top:-20px}.say{font-size:14px;padding:3px 9px;right:88%}.want{grid-template-columns:1fr 1fr;gap:12px}.want img{height:112px}.hero .cta{margin:14px auto 6px;width:100%;font-size:clamp(18px,5.4vw,22px)}.tags{justify-content:center;order:3;margin-top:4px}.tags span{font-size:13px;padding:2px 10px}.lead{order:4;font-size:16px;text-align:left;margin-top:16px}
 .shots{grid-template-columns:1fr 1fr;gap:10px}.six{grid-template-columns:repeat(3,1fr)}.six img{height:96px}.trust{grid-template-columns:1fr 1fr}
 .sticky{position:fixed;left:0;right:0;bottom:0;padding:10px 16px calc(10px + env(safe-area-inset-bottom));background:linear-gradient(transparent,rgba(16,8,30,.96) 35%);display:flex;justify-content:center;transform:translateY(120%);transition:transform .25s;z-index:10}.sticky.on{transform:none}.sticky .cta{margin:0;width:100%}}
 '''
@@ -110,11 +117,17 @@ faq=[('要錢嗎？','免費下載，遊戲裡沒有廣告。想買鑽石或通�
 ('抽卡機率是多少？','一般卡池抽到六星角色的機率是 3%，最多 50 抽一定會有一位。打贏第一關另外送免費十連，保證有一位六星。每個卡池的機率在遊戲裡都看得到。'),
 ('換手機進度會不見嗎？','不會。在設定裡綁定帳號，或記下引繼碼和密碼，新手機就能接著玩。'),
 ('是投資建議嗎？','不是。遊戲裡的公司都用暱稱，角色能力和真實股價無關。')]
-home=f'''<div class="hero"><div class="stage"><video src="play3.mp4?v=1" poster="play3.webp?v=1" autoplay muted loop playsinline preload="auto" aria-label="遊戲實際畫面：拖珠子消除、連擊、打倒魔王"></video></div>
-<div class="txt"><h1 class="q">這盤珠子，你能轉<b>幾連</b>？</h1>
-<p class="lead">《韭菜轉珠》是台股題材的轉珠 RPG 手遊。拖一顆珠子，三顆同色就消掉，一回合連越多，打得越痛。台灣50 變成一隻隻角色，從 1990 萬點崩盤一路打到 AI 行情。</p>
+BOSS={f['ch']+1:f['n'] for f in D['foes']}
+WANT=[(2,'1990 萬點崩盤'),(3,'2000 網路泡沫'),(4,'2008 金融海嘯'),(5,'2020 疫情熔斷'),(8,'2025 關稅風暴'),(10,'空軍總部・大頭目')]
+# 從臉書廣告（?src=fb…）進來的人看 vB＝原本那版，其他人看 vA＝打空軍版（David 12/25：不要動廣告、公開網頁可以寫空軍）
+home=f'''<script>if(/[?&]src=fb/.test(location.search))document.documentElement.classList.add('ad')</script><div class="hero"><div class="stage"><video src="play3.mp4?v=1" poster="play3.webp?v=1" autoplay muted loop playsinline preload="auto" aria-label="遊戲實際畫面：拖珠子消除、連擊、打倒魔王"></video><div class="foe"><span class="say">今天也要跌停！</span><img src="img/b06.webp" alt="韭菜轉珠魔王：開飛機的空軍總司令" width="360" height="330"></div></div>
+<div class="txt"><h1 class="q"><span class="vA">空軍又來了，<br><b>把牠們轉下來！</b></span><span class="vB">這盤珠子，你能轉<b>幾連</b>？</span></h1>
+<p class="lead">《韭菜轉珠》是台股題材的轉珠 RPG 手遊。拖一顆珠子，三顆同色就消掉，一回合連越多，打得越痛。台灣50 變成一隻隻角色，<span class="vA">陪你打倒一路作空台股的空軍。</span><span class="vB">從 1990 萬點崩盤一路打到 AI 行情。</span></p>
 <a class="cta" id="cta1" data-goatcounter-click="leekpuzzle-download-top" href="{app('lp_web')}"><img src="icon.webp" alt="" width="34" height="34">韭菜轉珠・免費下載</a>
 <div class="tags"><span>iPhone 免費</span><span>遊戲裡沒有廣告</span><span>一關 1～2 分鐘</span></div></div></div>
+<section class="vA"><h2>空軍通緝榜</h2>
+<p class="sub">台股每次大跌，都有牠們在搞鬼。以前只能看著跌，這次換你打回去。</p>
+<div class="want">'''+''.join(f'<a href="{link("","guide")}#ch{i}" class="r{i%3}"><i>通緝</i><img src="img/b{i:02d}.webp" alt="韭菜轉珠第 {i} 章魔王 {BOSS[i]}" loading="lazy"><b>{BOSS[i]}</b><small>{t}</small></a>' for i,t in WANT)+f'''</div></section>
 <h2>每一章，換一個世界</h2>
 <div class="shots">'''+''.join(f'<figure><img src="{f}.webp" alt="韭菜轉珠遊戲畫面：{a}" width="443" height="960" loading="lazy"><figcaption>{a}</figcaption></figure>' for f,a in [('sc1','機房'),('sc2','港口'),('sc3','工廠'),('sc4','每章都有魔王')])+f'''</div>
 <h2>{NC} 位角色，你認得出幾位？</h2>

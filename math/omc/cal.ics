@@ -1,0 +1,143 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//數競通//TW
+CALSCALE:GREGORIAN
+METHOD:PUBLISH
+X-WR-CALNAME:OMC 全國數學競賽
+BEGIN:VEVENT
+UID:omc-other-2026-12-28-0@shujingtong
+DTSTAMP:20261226T000000Z
+DTSTART;VALUE=DATE:20261228
+DTEND;VALUE=DATE:20261229
+SUMMARY:OMC 全國數學競賽 公告
+DESCRIPTION:現場、通訊、傳真報名只收到 12/28（網路報名
+ 到 12/31）\nhttps://smartlife1210-ship-it.github.io/math/omc/
+URL:https://smartlife1210-ship-it.github.io/math/omc/
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:OMC 全國數學競賽 公告
+TRIGGER:-P1D
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:omc-reg_close-2026-12-31-1@shujingtong
+DTSTAMP:20261226T000000Z
+DTSTART;VALUE=DATE:20261231
+DTEND;VALUE=DATE:20270101
+SUMMARY:OMC 全國數學競賽 報名截止
+DESCRIPTION:網路報名截止；現場、通訊、傳真報名只到 12/
+ 28。請先匯款再填表，並確認報名成功，勿重複報名\nht
+ tps://smartlife1210-ship-it.github.io/math/omc/
+URL:https://smartlife1210-ship-it.github.io/math/omc/
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:OMC 全國數學競賽 報名截止
+TRIGGER:-P1D
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:omc-site-2027-02-02-2@shujingtong
+DTSTAMP:20261226T000000Z
+DTSTART;VALUE=DATE:20270202
+DTEND;VALUE=DATE:20270203
+SUMMARY:OMC 全國數學競賽 公布考場
+DESCRIPTION:公布考場\nhttps://smartlife1210-ship-it.github.io/math/om
+ c/
+URL:https://smartlife1210-ship-it.github.io/math/omc/
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:OMC 全國數學競賽 公布考場
+TRIGGER:-P1D
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:omc-ticket-2027-02-22-3@shujingtong
+DTSTAMP:20261226T000000Z
+DTSTART;VALUE=DATE:20270222
+DTEND;VALUE=DATE:20270223
+SUMMARY:OMC 全國數學競賽 准考證
+DESCRIPTION:起至協會網站查詢准考證號碼、自行列印\nhttps
+ ://smartlife1210-ship-it.github.io/math/omc/
+URL:https://smartlife1210-ship-it.github.io/math/omc/
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:OMC 全國數學競賽 准考證
+TRIGGER:-P1D
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:omc-exam-2027-03-07-4@shujingtong
+DTSTAMP:20261226T000000Z
+DTSTART;VALUE=DATE:20270307
+DTEND;VALUE=DATE:20270308
+SUMMARY:OMC 全國數學競賽 考試
+DESCRIPTION:9:00–11:30（幼兒組只考第一節）\nhttps://smartlife
+ 1210-ship-it.github.io/math/omc/
+URL:https://smartlife1210-ship-it.github.io/math/omc/
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:OMC 全國數學競賽 考試
+TRIGGER:-P1D
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:omc-other-2027-03-10-5@shujingtong
+DTSTAMP:20261226T000000Z
+DTSTART;VALUE=DATE:20270310
+DTEND;VALUE=DATE:20270311
+SUMMARY:OMC 全國數學競賽 公告
+DESCRIPTION:12:00 公布試題解答\nhttps://smartlife1210-ship-it.githu
+ b.io/math/omc/
+URL:https://smartlife1210-ship-it.github.io/math/omc/
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:OMC 全國數學競賽 公告
+TRIGGER:-P1D
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:omc-result-2027-04-08-6@shujingtong
+DTSTAMP:20261226T000000Z
+DTSTART;VALUE=DATE:20270408
+DTEND;VALUE=DATE:20270409
+SUMMARY:OMC 全國數學競賽 放榜
+DESCRIPTION:12:00 公布成績；複查申請至 4/11\nhttps://smartlife1
+ 210-ship-it.github.io/math/omc/
+URL:https://smartlife1210-ship-it.github.io/math/omc/
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:OMC 全國數學競賽 放榜
+TRIGGER:-P1D
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:omc-result-2027-04-15-7@shujingtong
+DTSTAMP:20261226T000000Z
+DTSTART;VALUE=DATE:20270415
+DTEND;VALUE=DATE:20270416
+SUMMARY:OMC 全國數學競賽 放榜
+DESCRIPTION:12:00 公布全國排名\nhttps://smartlife1210-ship-it.githu
+ b.io/math/omc/
+URL:https://smartlife1210-ship-it.github.io/math/omc/
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:OMC 全國數學競賽 放榜
+TRIGGER:-P1D
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:omc-award-2027-05-04-8@shujingtong
+DTSTAMP:20261226T000000Z
+DTSTART;VALUE=DATE:20270504
+DTEND;VALUE=DATE:20270505
+SUMMARY:OMC 全國數學競賽 頒獎／寄送
+DESCRIPTION:起陸續寄出成績單、獎狀\nhttps://smartlife1210-ship
+ -it.github.io/math/omc/
+URL:https://smartlife1210-ship-it.github.io/math/omc/
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:OMC 全國數學競賽 頒獎／寄送
+TRIGGER:-P1D
+END:VALARM
+END:VEVENT
+END:VCALENDAR

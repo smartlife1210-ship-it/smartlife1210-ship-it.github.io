@@ -1,0 +1,22 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//數競通//TW
+CALSCALE:GREGORIAN
+METHOD:PUBLISH
+X-WR-CALNAME:全國奧林匹克數學團體競賽
+BEGIN:VEVENT
+UID:olpct-award-2027-01-11-0@shujingtong
+DTSTAMP:20261226T000000Z
+DTSTART;VALUE=DATE:20270111
+DTEND;VALUE=DATE:20270112
+SUMMARY:全國奧林匹克數學團體競賽 頒獎／寄送
+DESCRIPTION:起陸續掛號寄送獎項\nhttps://smartlife1210-ship-it.gi
+ thub.io/math/olpct/
+URL:https://smartlife1210-ship-it.github.io/math/olpct/
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:全國奧林匹克數學團體競賽 頒獎／寄送
+TRIGGER:-P1D
+END:VALARM
+END:VEVENT
+END:VCALENDAR

@@ -1,0 +1,53 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//數競通//TW
+CALSCALE:GREGORIAN
+METHOD:PUBLISH
+X-WR-CALNAME:PHIMO 菲律賓國際數學奧林匹亞
+BEGIN:VEVENT
+UID:phimo-reg_close-2027-01-10-0@shujingtong
+DTSTAMP:20261226T000000Z
+DTSTART;VALUE=DATE:20270110
+DTEND;VALUE=DATE:20270111
+SUMMARY:PHIMO 菲律賓國際數學奧林匹亞 報名截止
+DESCRIPTION:協會公告：報名至 1/10（日）止\nhttps://smartlife1
+ 210-ship-it.github.io/math/phimo/
+URL:https://smartlife1210-ship-it.github.io/math/phimo/
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:PHIMO 菲律賓國際數學奧林匹亞 報名截止
+TRIGGER:-P1D
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:phimo-exam-2027-01-24-1@shujingtong
+DTSTAMP:20261226T000000Z
+DTSTART;VALUE=DATE:20270124
+DTEND;VALUE=DATE:20270125
+SUMMARY:PHIMO 菲律賓國際數學奧林匹亞 考試
+DESCRIPTION:臺灣區初賽，逢甲大學商學院（臺中）；只考
+ 數學一科為 11:00–12:30，加考其他科者時段不同\nhttps://
+ smartlife1210-ship-it.github.io/math/phimo/
+URL:https://smartlife1210-ship-it.github.io/math/phimo/
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:PHIMO 菲律賓國際數學奧林匹亞 考試
+TRIGGER:-P1D
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:phimo-final-2027-05-02-2@shujingtong
+DTSTAMP:20261226T000000Z
+DTSTART;VALUE=DATE:20270502
+DTEND;VALUE=DATE:20270503
+SUMMARY:PHIMO 菲律賓國際數學奧林匹亞 決賽
+DESCRIPTION:國際總決賽，在臺灣舉行（暫定逢甲大學商學
+ 院）\nhttps://smartlife1210-ship-it.github.io/math/phimo/
+URL:https://smartlife1210-ship-it.github.io/math/phimo/
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:PHIMO 菲律賓國際數學奧林匹亞 決賽
+TRIGGER:-P1D
+END:VALARM
+END:VEVENT
+END:VCALENDAR

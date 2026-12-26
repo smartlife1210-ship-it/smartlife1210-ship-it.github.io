@@ -1,0 +1,128 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//數競通//TW
+CALSCALE:GREGORIAN
+METHOD:PUBLISH
+X-WR-CALNAME:APMO／TMO 數學奧林匹亞 國手選訓
+BEGIN:VEVENT
+UID:apmo-ticket-2027-01-15-0@shujingtong
+DTSTAMP:20261226T000000Z
+DTSTART;VALUE=DATE:20270115
+DTEND;VALUE=DATE:20270116
+SUMMARY:APMO／TMO 數學奧林匹亞 國手選訓 准考證
+DESCRIPTION:預計寄發複選考生通知單，並公布名單與准考
+ 證號碼\nhttps://smartlife1210-ship-it.github.io/math/apmo/
+URL:https://smartlife1210-ship-it.github.io/math/apmo/
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:APMO／TMO 數學奧林匹亞 國手選訓 准考證
+TRIGGER:-P1D
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:apmo-train-2027-01-25-1@shujingtong
+DTSTAMP:20261226T000000Z
+DTSTART;VALUE=DATE:20270125
+DTEND;VALUE=DATE:20270128
+SUMMARY:APMO／TMO 數學奧林匹亞 國手選訓 培訓
+DESCRIPTION:GMC 資優數學研習營（結訓可直接考複選）\nhttp
+ s://smartlife1210-ship-it.github.io/math/apmo/
+URL:https://smartlife1210-ship-it.github.io/math/apmo/
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:APMO／TMO 數學奧林匹亞 國手選訓 培訓
+TRIGGER:-P1D
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:apmo-exam-2027-01-27-2@shujingtong
+DTSTAMP:20261226T000000Z
+DTSTART;VALUE=DATE:20270127
+DTEND;VALUE=DATE:20270128
+SUMMARY:APMO／TMO 數學奧林匹亞 國手選訓 考試
+DESCRIPTION:APMO 複選 9:00–13:00（臺師大公館；12/4 報名公
+ 告時間，官網行事曆仍寫 9:30–13:30，以考生通知單為
+ 準）\nhttps://smartlife1210-ship-it.github.io/math/apmo/
+URL:https://smartlife1210-ship-it.github.io/math/apmo/
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:APMO／TMO 數學奧林匹亞 國手選訓 考試
+TRIGGER:-P1D
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:apmo-train-2027-02-01-3@shujingtong
+DTSTAMP:20261226T000000Z
+DTSTART;VALUE=DATE:20270201
+DTEND;VALUE=DATE:20270204
+SUMMARY:APMO／TMO 數學奧林匹亞 國手選訓 培訓
+DESCRIPTION:APMOC 亞太數學研習營\nhttps://smartlife1210-ship-it.gi
+ thub.io/math/apmo/
+URL:https://smartlife1210-ship-it.github.io/math/apmo/
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:APMO／TMO 數學奧林匹亞 國手選訓 培訓
+TRIGGER:-P1D
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:apmo-exam-2027-02-03-4@shujingtong
+DTSTAMP:20261226T000000Z
+DTSTART;VALUE=DATE:20270203
+DTEND;VALUE=DATE:20270204
+SUMMARY:APMO／TMO 數學奧林匹亞 國手選訓 考試
+DESCRIPTION:TMO 臺灣數學奧林匹亞 9:30–13:30\nhttps://smartlife1
+ 210-ship-it.github.io/math/apmo/
+URL:https://smartlife1210-ship-it.github.io/math/apmo/
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:APMO／TMO 數學奧林匹亞 國手選訓 考試
+TRIGGER:-P1D
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:apmo-exam-2027-03-09-5@shujingtong
+DTSTAMP:20261226T000000Z
+DTSTART;VALUE=DATE:20270309
+DTEND;VALUE=DATE:20270310
+SUMMARY:APMO／TMO 數學奧林匹亞 國手選訓 考試
+DESCRIPTION:APMO 9:00–13:00（臺師大、高師大）\nhttps://smartli
+ fe1210-ship-it.github.io/math/apmo/
+URL:https://smartlife1210-ship-it.github.io/math/apmo/
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:APMO／TMO 數學奧林匹亞 國手選訓 考試
+TRIGGER:-P1D
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:apmo-train-2027-03-09-6@shujingtong
+DTSTAMP:20261226T000000Z
+DTSTART;VALUE=DATE:20270309
+DTEND;VALUE=DATE:20270425
+SUMMARY:APMO／TMO 數學奧林匹亞 國手選訓 培訓
+DESCRIPTION:IMO 三階段選訓營\nhttps://smartlife1210-ship-it.github.
+ io/math/apmo/
+URL:https://smartlife1210-ship-it.github.io/math/apmo/
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:APMO／TMO 數學奧林匹亞 國手選訓 培訓
+TRIGGER:-P1D
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:apmo-final-2027-07-15-7@shujingtong
+DTSTAMP:20261226T000000Z
+DTSTART;VALUE=DATE:20270715
+DTEND;VALUE=DATE:20270728
+SUMMARY:APMO／TMO 數學奧林匹亞 國手選訓 決賽
+DESCRIPTION:IMO 2027 匈牙利布達佩斯\nhttps://smartlife1210-ship-it
+ .github.io/math/apmo/
+URL:https://smartlife1210-ship-it.github.io/math/apmo/
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:APMO／TMO 數學奧林匹亞 國手選訓 決賽
+TRIGGER:-P1D
+END:VALARM
+END:VEVENT
+END:VCALENDAR

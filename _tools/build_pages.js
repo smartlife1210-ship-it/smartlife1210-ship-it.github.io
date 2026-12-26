@@ -30,6 +30,42 @@ const origin = c => c.scope === '國際' ? '國際組織命題' : '台灣自辦'
 const mail = ['smartlife1210','gmail.com'].join('@');
 const short = c => c.name.replace(/（.*?）/g, '').trim();
 
+// ===== 行事曆、FAQ、結構化資料 =====
+const ymd8 = d => d.getFullYear() + String(d.getMonth()+1).padStart(2,'0') + String(d.getDate()).padStart(2,'0');
+const addDay = (s, n) => { const p = s.split('-').map(Number); return new Date(p[0], p[1]-1, p[2] + n); };
+const calOK = e => !isEst(e) && e.d.length === 10 && !isPast(e);
+const gcal = (c, e) => 'https://calendar.google.com/calendar/render?action=TEMPLATE&text=' + encodeURIComponent(short(c) + ' ' + T[e.t]) + '&dates=' + ymd8(addDay(e.d,0)) + '/' + ymd8(addDay(e.end || e.d, 1)) + '&details=' + encodeURIComponent((e.note ? e.note + '\n' : '') + '完整時程：' + SITE + c.id + '/\n（資料來自數競通，請以主辦單位公告為準）');
+const icsEsc = s => String(s).replace(/\\/g,'\\\\').replace(/;/g,'\\;').replace(/,/g,'\\,').replace(/\n/g,'\\n');
+function ics(c) {
+  const evs = c.events.filter(calOK);
+  const stamp = ymd8(new Date()) + 'T000000Z';
+  const L = ['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//數競通//TW','CALSCALE:GREGORIAN','METHOD:PUBLISH','X-WR-CALNAME:' + icsEsc(short(c))];
+  evs.forEach((e, i) => L.push('BEGIN:VEVENT','UID:' + c.id + '-' + e.t + '-' + e.d + '-' + i + '@shujingtong','DTSTAMP:' + stamp,'DTSTART;VALUE=DATE:' + ymd8(addDay(e.d,0)),'DTEND;VALUE=DATE:' + ymd8(addDay(e.end || e.d, 1)),'SUMMARY:' + icsEsc(short(c) + ' ' + T[e.t]),'DESCRIPTION:' + icsEsc((e.note ? e.note + '\n' : '') + SITE + c.id + '/'),'URL:' + SITE + c.id + '/','BEGIN:VALARM','ACTION:DISPLAY','DESCRIPTION:' + icsEsc(short(c) + ' ' + T[e.t]),'TRIGGER:-P1D','END:VALARM','END:VEVENT'));
+  L.push('END:VCALENDAR');
+  const fold = l => { const out = []; let cur = '', b = 0; for (const ch of l) { const n = Buffer.byteLength(ch); if (b + n > (out.length ? 72 : 73)) { out.push(cur); cur = ''; b = 0; } cur += ch; b += n; } out.push(cur); return out.join('\r\n '); };
+  return L.map(fold).join('\r\n') + '\r\n';
+}
+const orgName = c => c.org.split('；')[0].replace(/（.*?）/g,'').trim();
+function faqs(c) {
+  const sn = short(c), evs = c.events.slice().sort((a,b)=>key(a)-key(b)), Q = [];
+  const fx = e => fmtDY(e) + (isEst(e) ? '（依上屆推估）' : '') + (e.note ? '，' + e.note : '');
+  Q.push([`${sn}報名費多少？`, `${c.fee}${c.feeNote ? '（' + c.feeNote + '）' : ''}。`]);
+  Q.push([`哪些年級可以參加${sn}？`, `${c.gradeText}。${c.cross ? '跨年級：' + c.cross + '。' : ''}${c.elig ? c.elig : ''}`]);
+  const rc = evs.filter(e => e.t === 'reg_close'); if (rc.length) Q.push([`${sn} ${c.season} 報名到什麼時候？`, rc.map(fx).join('；') + '。']);
+  const ex = evs.filter(e => e.t === 'exam' || e.t === 'final'); if (ex.length) Q.push([`${sn} ${c.season} 什麼時候考試？`, ex.map(e => T[e.t] + ' ' + fx(e)).join('；') + '。']);
+  const rs = evs.filter(e => e.t === 'result'); if (rs.length) Q.push([`${sn}成績什麼時候公布？`, rs.map(fx).join('；') + '。成績通常在主辦單位網站或報名系統查詢，連結見本頁「官方簡章與網站」。']);
+  if (c.lp) Q.push([`${sn}可以登錄學習歷程嗎？`, c.lp.codes.length ? '可以，學習歷程證照代碼：' + c.lp.codes.map(x => x[0] + ' ' + x[1]).join('、') + '。' + (c.lp.note ? c.lp.note + '。' : '') : (c.lp.note || '簡章未列學習歷程代碼') + '。']);
+  return Q;
+}
+function jsonld(c, url) {
+  const out = [];
+  c.events.filter(e => (e.t === 'exam' || e.t === 'final') && calOK(e)).forEach(e => out.push({'@context':'https://schema.org','@type':'Event',name:`${short(c)} ${c.season} ${T[e.t]}`,startDate:e.d,endDate:e.end||e.d,eventStatus:'https://schema.org/EventScheduled',eventAttendanceMode:'https://schema.org/OfflineEventAttendanceMode',location:{'@type':'Place',name:(c.stages.find(s=>s.p)||{}).p||'台灣各考區',address:{'@type':'PostalAddress',addressCountry:'TW'}},organizer:{'@type':'Organization',name:orgName(c)},description:`${c.name}（${c.gradeText}）${T[e.t]}。${e.note||''}`.trim(),url,image:SITE+'og/'+c.id+'.png'}));
+  out.push({'@context':'https://schema.org','@type':'FAQPage',mainEntity:faqs(c).map(([q,a])=>({'@type':'Question',name:q,acceptedAnswer:{'@type':'Answer',text:a}}))});
+  out.push({'@context':'https://schema.org','@type':'BreadcrumbList',itemListElement:[{'@type':'ListItem',position:1,name:'數競通',item:SITE},{'@type':'ListItem',position:2,name:c.name,item:url}]});
+  return out.map(o => `<script type="application/ld+json">${JSON.stringify(o).replace(/</g,'\\u003c')}</script>`).join('\n');
+}
+const navLinks = (pre) => `<p class="gl">比賽怎麼選：<a href="${pre}guide/elementary/">國小</a>｜<a href="${pre}guide/junior/">國中</a>｜<a href="${pre}guide/senior/">高中</a><br>整理：<a href="${pre}deadlines/">報名截止倒數</a>｜<a href="${pre}results/">近期放榜</a>｜<a href="${pre}lp/">學習歷程代碼</a></p>`;
+
 function related(c) {
   const lo = c.gmin ?? 1, hi = c.gmax ?? 12;
   return COMPS.filter(x => x.id !== c.id && (x.gmin ?? 1) <= hi && (x.gmax ?? 12) >= lo)
@@ -59,7 +95,8 @@ function page(c) {
   if (rc) bits.push(`報名截止 ${fmtDY(rc)}`);
   if (ex) bits.push(`考試 ${fmtDY(ex)}`);
   if (rs) bits.push(`放榜 ${fmtDY(rs)}`);
-  const desc = `${lead}${sn}（${c.org}）：${bits.join('，')}。完整時程與官方簡章連結一頁看完。`;
+  const al = []; if (/盃/.test(sn)) al.push(sn.replace(/盃/g, '杯').split(/\s/)[0]); const om = c.name.match(/原\s*([A-Za-z0-9]+)/); if (om) al.push(om[1]);
+  const desc = `${lead}${sn}${al.length ? '（又稱 ' + al.join('、') + '）' : ''}（${c.org}）：${bits.join('，')}。完整時程與官方簡章連結一頁看完。`;
   const url = SITE + c.id + '/';
   let nextBox = '';
   if (nx) {
@@ -87,6 +124,7 @@ function page(c) {
 <meta property="og:image:height" content="630">
 <meta property="og:site_name" content="數競通">
 <meta name="twitter:card" content="summary_large_image">
+${jsonld(c, url)}
 ${FONTS}
 <style>${CSS}
 .pg{max-width:780px}
@@ -95,6 +133,12 @@ ${FONTS}
 .top1 .logo{font-size:20px;font-weight:900;color:var(--text);text-decoration:none;letter-spacing:1px}
 h1{font-size:26px;line-height:1.35;margin:0 0 8px;font-weight:900}
 .sum{font-size:14.5px;line-height:1.8;color:#c9ccd1;margin:10px 0 0}
+.gc2{display:inline-block;margin-left:8px;font-size:12px;color:var(--or2);text-decoration:none;border:1px solid #4a3b1f;border-radius:8px;padding:1px 7px;white-space:nowrap}
+.gc2:hover{border-color:var(--or)}
+.calall{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0 0}
+.calall a{font-size:13px;color:var(--text);text-decoration:none;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:8px 12px}
+.calall a:hover{border-color:var(--or)}
+.faq b{display:block;margin-top:12px;font-size:14.5px}.faq p{margin:4px 0 0;font-size:14px;color:#c9ccd1;line-height:1.7}
 .nextbox{background:var(--orbg);border:1px solid #4a3b1f;border-radius:14px;padding:12px 16px;margin:16px 0 4px;font-size:15px;line-height:1.6}
 .nextbox small{display:block;font-size:11.5px;color:#efcf94;margin-bottom:2px}
 .nextbox b{font-size:17px;margin-right:6px}.nextbox .tag{margin-left:8px;vertical-align:2px}
@@ -132,16 +176,18 @@ ${shareRow}
  ${c.elig ? `<div class="fact w"><small>報名資格與條件</small><div>${esc(c.elig)}</div></div>` : ''}
 </div>
 <h2 class="h4">比賽關卡</h2><div>${c.stages.map((s,i)=>`<div class="stg"><div class="no"><b>${i+1}</b><s></s></div><div class="c"><b>${esc(s.n)}</b><div>${esc(s.w)} · ${esc(s.p)}</div></div></div>`).join('')}</div>
-<h2 class="h4">完整時程（報名、考場、准考證、考試、放榜、頒獎）</h2><div class="tl">${evs.map(e=>`<div class="tli ${isPast(e)?'past':''} ${e===nx?'next':''}"><div class="top"><b>${T[e.t]}</b><span>${fmtDY(e)}</span>${isEst(e)?'<span class="tag est">預估</span>':''}${isPast(e)?'<span class="tag">已過</span>':''}${e===nx?'<span class="tag or">下一步</span>':''}</div>${e.note?`<div class="nt">${esc(e.note)}</div>`:''}</div>`).join('')}</div>
+<h2 class="h4">完整時程（報名、考場、准考證、考試、放榜、頒獎）</h2><div class="tl">${evs.map(e=>`<div class="tli ${isPast(e)?'past':''} ${e===nx?'next':''}"><div class="top"><b>${T[e.t]}</b><span>${fmtDY(e)}</span>${isEst(e)?'<span class="tag est">預估</span>':''}${isPast(e)?'<span class="tag">已過</span>':''}${e===nx?'<span class="tag or">下一步</span>':''}${calOK(e)?`<a class="gc2" href="${gcal(c,e)}" target="_blank" rel="noopener" data-cal="${c.id}">＋行事曆</a>`:''}</div>${e.note?`<div class="nt">${esc(e.note)}</div>`:''}</div>`).join('')}</div>
+${c.events.some(calOK)?`<div class="calall"><a href="cal.ics" download="${c.id}.ics" data-cal="${c.id}-ics">全部日期加到行事曆（iPhone／Outlook，前一天提醒）</a></div>`:''}
 <h2 class="h4">官方簡章與網站</h2><div class="links">${c.links.map(l=>`<a href="${encodeURI(decodeURI(l.u))}" target="_blank" rel="noopener">${esc(l.t)}<span>↗</span></a>`).join('')}</div>
 <div class="notice pn"><b>這項比賽最後查證：${(c.checked||ASOF).replace(/-/g,'/')}</b><br>本網站盡力整理各主辦單位公開資訊，詳細競賽辦法仍以主辦單位公布為主。如有錯誤或疏漏，歡迎<a href="mailto:${mail}?subject=${encodeURIComponent('數競通回報：' + sn)}">來信回報</a>（恕不個別回覆）。</div>
+<h2 class="h4">常見問題</h2><div class="faq">${faqs(c).map(([q,a])=>`<b>${esc(q)}</b><p>${esc(a)}</p>`).join('')}</div>
 <a class="cta" href="../">看全部 ${COMPS.length} 個數學比賽，依年級、日期篩選 →</a>
 ${rel.length ? `<h2 class="h4">同年級接下來的比賽</h2><div class="rel">${rel.map(({x,n})=>`<a href="../${x.id}/">${esc(short(x))}<span>${T[n.t]} ${fmtDY(n)}</span></a>`).join('')}</div>` : ''}
-<p class="gl">比賽怎麼選：<a href="../guide/elementary/">國小</a>｜<a href="../guide/junior/">國中</a>｜<a href="../guide/senior/">高中</a></p>
+${navLinks('../')}
 <footer>數競通｜台灣國小到高中數學競賽一覽。資料整理自各主辦單位官方簡章與公告。</footer>
 </main>
 <script>function gcE(p){try{window.goatcounter&&window.goatcounter.count&&window.goatcounter.count({path:p,title:'分享',event:true})}catch(_){}}
-document.addEventListener('click',function(e){var l=e.target.closest('[data-shl]');if(l){gcE('share-line-'+l.dataset.shl);return}
+document.addEventListener('click',function(e){var k=e.target.closest('[data-cal]');if(k){gcE('cal-'+k.dataset.cal);return}var l=e.target.closest('[data-shl]');if(l){gcE('share-line-'+l.dataset.shl);return}
 var b=e.target.closest('[data-shcp]');if(!b)return;var t=b.dataset.t,u=b.dataset.u,m=document.querySelector('[data-shm]');gcE('share-'+b.dataset.shcp);
 function cp(){if(navigator.clipboard){navigator.clipboard.writeText(t+String.fromCharCode(10)+u).then(function(){m.textContent='已複製連結，可以貼到 LINE 或臉書'},function(){m.textContent='請長按複製：'+u})}else m.textContent='請長按複製：'+u}
 if(navigator.share){navigator.share({title:document.title,text:t,url:u}).catch(function(err){if(!err||err.name!=='AbortError')cp()});return}cp()});</script>
@@ -242,6 +288,7 @@ for (const c of COMPS) {
   const d = path.join(OUT, c.id);
   fs.mkdirSync(d, {recursive: true});
   fs.writeFileSync(path.join(d, 'index.html'), page(c));
+  if (c.events.some(calOK)) fs.writeFileSync(path.join(d, 'cal.ics'), ics(c)); else { try { fs.unlinkSync(path.join(d, 'cal.ics')); } catch (_) {} }
 }
 
 // ===== 家長指南：國小／國中／高中 數學比賽怎麼選（內容全部由資料自動產生）=====
@@ -325,6 +372,7 @@ ${grp('決賽在海外', c => !!c.abroad)}
 </div>
 <a class="cta" href="../../">看全部 ${COMPS.length} 個數學比賽，依年級、日期篩選 →</a>
 <p class="gl">也看看：${other}</p>
+${navLinks('../../')}
 <footer>數競通｜台灣國小到高中數學競賽一覽。資料整理自各主辦單位官方簡章與公告，最後整理 ${ASOF.replace(/-/g,'/')}。</footer>
 </main>
 <script>function gcE(p){try{window.goatcounter&&window.goatcounter.count&&window.goatcounter.count({path:p,title:'分享',event:true})}catch(_){}}
@@ -338,8 +386,134 @@ if(/github\\.io$/.test(location.hostname)){var s=document.createElement('script'
 `;
 }
 for (const k of Object.keys(LV)) { const d = path.join(OUT, 'guide', k); fs.mkdirSync(d, {recursive: true}); fs.writeFileSync(path.join(d, 'index.html'), guidePage(k)); }
+// ===== 整理頁：報名截止倒數、近期放榜、學習歷程代碼 =====
+function shell({slug, title, ogt, desc, h1, sub, body, extraCss = '', ld = ''}) {
+  const url = SITE + slug + '/';
+  return `<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>${esc(title)}</title>
+<meta name="description" content="${esc(desc)}">
+<link rel="canonical" href="${url}">
+<meta property="og:title" content="${esc(ogt)}">
+<meta property="og:description" content="${esc(desc)}">
+<meta property="og:type" content="article">
+<meta property="og:url" content="${url}">
+<meta property="og:image" content="${SITE}og/site.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:site_name" content="數競通">
+<meta name="twitter:card" content="summary_large_image">
+${ld}
+${FONTS}
+<style>${CSS}
+.pg{max-width:780px}
+.crumb{font-size:13px;margin-bottom:14px}.crumb a{text-decoration:none}
+.top1{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:18px}
+.top1 .logo{font-size:20px;font-weight:900;color:var(--text);text-decoration:none;letter-spacing:1px}
+h1{font-size:26px;line-height:1.35;margin:0 0 8px;font-weight:900}
+.sum{font-size:14.5px;line-height:1.8;color:#c9ccd1;margin:10px 0 0}
+.mh{font-size:15px;font-weight:900;margin:22px 0 8px;color:var(--or2)}
+.dl{display:flex;gap:12px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 14px;margin-bottom:8px;text-decoration:none;color:var(--text)}
+.dl:hover{border-color:var(--or)}
+.dl .d{width:54px;text-align:center;flex-shrink:0}.dl .d b{display:block;font-size:18px;font-weight:900;line-height:1.15}.dl .d small{font-size:11.5px;color:var(--mut)}
+.dl .m{flex:1;min-width:0}.dl .m b{font-size:15px;display:block}.dl .m span{display:block;font-size:12.5px;color:var(--mut);margin-top:2px}
+.dl .r{font-size:12.5px;color:var(--or2);white-space:nowrap}
+.dl.past{opacity:.7}.dl.past .r{color:var(--ok)}
+.share{margin-top:14px}
+.cta{display:block;text-align:center;background:var(--or);color:#1a1008;font-weight:700;font-size:15px;border-radius:14px;padding:14px;margin:22px 0 10px;text-decoration:none}
+.cta:hover{background:var(--or2)}
+.gl{font-size:13px;color:var(--mut);margin:14px 0 0;line-height:1.9}.gl a{margin:0 4px}
+.notice{margin-top:18px}.pn{display:block!important}
+${extraCss}
+@media (max-width:600px){h1{font-size:22px}}
+</style>
+</head>
+<body>
+<main class="wrap pg">
+<nav class="crumb"><a href="../">← 數競通｜全部數學比賽</a></nav>
+<div class="top1"><a class="logo" href="../">數競通</a>${BADGE}</div>
+<h1>${esc(h1)}</h1>
+<p class="sum">${sub}</p>
+<div class="share"><a class="sh line" href="https://line.me/R/share?text=${encodeURIComponent(ogt + '\n' + url)}" target="_blank" rel="noopener" data-shl="${slug}">傳到 LINE</a><button class="sh" data-shcp="${slug}" data-t="${esc(ogt)}" data-u="${url}">分享／複製連結</button></div><div class="shmsg" data-shm></div>
+${body}
+<a class="cta" href="../">看全部 ${COMPS.length} 個數學比賽，依年級、日期篩選 →</a>
+${navLinks('../')}
+<footer>數競通｜台灣國小到高中數學競賽一覽。資料整理自各主辦單位官方簡章與公告，最後整理 ${ASOF.replace(/-/g,'/')}。</footer>
+</main>
+<script>function gcE(p){try{window.goatcounter&&window.goatcounter.count&&window.goatcounter.count({path:p,title:'分享',event:true})}catch(_){}}
+document.addEventListener('click',function(e){var k=e.target.closest('[data-cal]');if(k){gcE('cal-'+k.dataset.cal);return}var l=e.target.closest('[data-shl]');if(l){gcE('share-line-'+l.dataset.shl);return}
+var b=e.target.closest('[data-shcp]');if(!b)return;var t=b.dataset.t,u=b.dataset.u,m=document.querySelector('[data-shm]');gcE('share-'+b.dataset.shcp);
+function cp(){if(navigator.clipboard){navigator.clipboard.writeText(t+String.fromCharCode(10)+u).then(function(){m.textContent='已複製連結，可以貼到 LINE 或臉書'},function(){m.textContent='請長按複製：'+u})}else m.textContent='請長按複製：'+u}
+if(navigator.share){navigator.share({title:document.title,text:t,url:u}).catch(function(err){if(!err||err.name!=='AbortError')cp()});return}cp()});</script>
+<script>(function(){var t=new Date();t.setHours(0,0,0,0);document.querySelectorAll('[data-cd]').forEach(function(el){var p=el.dataset.cd.split('-').map(Number),n=Math.round((new Date(p[0],p[1]-1,p[2])-t)/864e5);var row=el.closest('.dl');if(n<0&&row&&row.dataset.hidepast){row.remove();return}el.textContent=n===0?'今天':n>0?'還有 '+n+' 天':(-n)+' 天前'})})();
+if(/github\\.io$/.test(location.hostname)){var s=document.createElement('script');s.async=true;s.src='https://gc.zgo.at/count.js';s.dataset.goatcounter='https://shujingtong.goatcounter.com/count';document.body.appendChild(s)}</script>
+</body>
+</html>
+`;
+}
+const WD = '日一二三四五六';
+const monthGroups = (items, dateOf) => { const g = {}; items.forEach(o => { const d = dateOf(o); const k = d.getFullYear() + ' 年 ' + (d.getMonth()+1) + ' 月'; (g[k] = g[k] || []).push(o); }); return g; };
+const dayN = e => Math.round((dt(e.d) - today) / 864e5);
+function rowHTML(c, e, mode) {
+  const d = dt(e.d), n = dayN(e), past = n < 0;
+  const r = mode === 'res' ? (past ? '已公布' : (n === 0 ? '今天' : '還有 ' + n + ' 天')) : (n === 0 ? '今天' : '還有 ' + n + ' 天');
+  return `<a class="dl${past ? ' past' : ''}" href="../${c.id}/"${mode === 'dl' ? ' data-hidepast="1"' : ''}><div class="d"><b>${d.getMonth()+1}/${d.getDate()}</b><small>週${WD[d.getDay()]}</small></div><div class="m"><b>${esc(short(c))}</b><span>${esc(gshort(c))} · ${esc(c.fee)}${e.note ? ' · ' + esc(e.note) : ''}</span></div><span class="r"${past ? '' : ` data-cd="${e.d}"`}>${r}</span></a>`;
+}
+function estRows(list) { return list.map(({c, e}) => `<a class="dl" href="../${c.id}/"><div class="d"><b>${Number(e.d.slice(5,7))}月</b><small>預估</small></div><div class="m"><b>${esc(short(c))}</b><span>${esc(gshort(c))} · 依上屆時程推估，簡章公布後更新</span></div><span class="r" style="color:var(--mut)">待公布</span></a>`).join(''); }
+function deadlinesPage() {
+  const lim = 90, fixed = [], est = [];
+  COMPS.forEach(c => c.events.filter(e => e.t === 'reg_close').forEach(e => {
+    if (!isEst(e) && e.d.length === 10) { const n = dayN(e); if (n >= 0 && n <= lim) fixed.push({c, e}); }
+    else if (!isPast(e) && (dt(e.d) - today) / 864e5 <= lim) est.push({c, e});
+  }));
+  fixed.sort((a, b) => key(a.e) - key(b.e)); est.sort((a, b) => key(a.e) - key(b.e));
+  const g = monthGroups(fixed, o => dt(o.e.d));
+  const m1 = fixed[0] ? Number(fixed[0].e.d.slice(5,7)) : today.getMonth()+1;
+  const lastD = fixed.length ? dt(fixed[fixed.length-1].e.d) : today;
+  const rng = m1 === lastD.getMonth()+1 ? m1 + ' 月' : m1 + '–' + (lastD.getMonth()+1) + ' 月';
+  const body = (fixed.length ? Object.entries(g).map(([k, a]) => `<div class="mh">${k}</div>${a.map(({c,e}) => rowHTML(c, e, 'dl')).join('')}`).join('') : '<p class="sum">接下來 90 天沒有已公布的報名截止日。</p>') + (est.length ? `<div class="mh">還沒公布確切日期（依上屆推估）</div>${estRows(est)}` : '');
+  return shell({slug:'deadlines', title:`數學競賽報名截止倒數：${rng}要報名的 ${fixed.length} 個比賽｜數競通`, ogt:`數學競賽報名截止倒數（${rng}）`,
+    desc:`接下來 90 天截止報名的數學競賽：${fixed.slice(0,4).map(o => short(o.c) + ' ' + Number(o.e.d.slice(5,7)) + '/' + Number(o.e.d.slice(8))).join('、')}${fixed.length > 4 ? ' 等' : ''}，依日期排列、附剩餘天數與報名費。`,
+    h1:`數學競賽報名截止倒數`, sub:`依截止日排列，接下來 90 天內要截止報名的數學比賽，共 ${fixed.length} 個。點進去看報名方式和官方簡章；每週更新，日期以主辦單位公告為準。`, body});
+}
+function resultsPage() {
+  const items = [], est = [];
+  COMPS.forEach(c => c.events.filter(e => e.t === 'result').forEach(e => {
+    if (!isEst(e) && e.d.length === 10) { const n = dayN(e); if (n >= -21 && n <= 90) items.push({c, e}); }
+    else if (!isPast(e) && (dt(e.d) - today) / 864e5 <= 90) est.push({c, e});
+  }));
+  items.sort((a, b) => key(a.e) - key(b.e)); est.sort((a, b) => key(a.e) - key(b.e));
+  const up = items.filter(o => dayN(o.e) >= 0), past = items.filter(o => dayN(o.e) < 0).reverse();
+  const seenT = new Set(), upT = up.filter(o => !seenT.has(o.c.id) && seenT.add(o.c.id));
+  const g = monthGroups(up, o => dt(o.e.d));
+  const body = (up.length ? Object.entries(g).map(([k, a]) => `<div class="mh">${k}</div>${a.map(({c,e}) => rowHTML(c, e, 'res')).join('')}`).join('') : '') + (est.length ? `<div class="mh">還沒公布確切日期（依上屆推估）</div>${estRows(est)}` : '') + (past.length ? `<div class="mh">最近三週已放榜</div>${past.map(({c,e}) => rowHTML(c, e, 'res')).join('')}` : '');
+  return shell({slug:'results', title:`數學競賽放榜時間總整理：${upT.slice(0,3).map(o => short(o.c).split(/\s/)[0] + ' ' + Number(o.e.d.slice(5,7)) + '/' + Number(o.e.d.slice(8))).join('、')}｜數競通`, ogt:'數學競賽近期放榜時間總整理',
+    desc:`近期數學競賽成績公布日期：${upT.slice(0,5).map(o => short(o.c) + ' ' + Number(o.e.d.slice(5,7)) + '/' + Number(o.e.d.slice(8))).join('、')}。依日期排列，附成績查詢連結所在頁面。`,
+    h1:'數學競賽近期放榜時間', sub:`接下來 90 天要公布成績的數學比賽，以及最近三週剛放榜的比賽。成績查詢方式請點進各比賽頁的「官方簡章與網站」；每週更新。`, body});
+}
+function lpPage() {
+  const L = COMPS.filter(c => c.lp);
+  const withCode = L.filter(c => c.lp.codes.length), noCode = L.filter(c => !c.lp.codes.length);
+  const body = `<div class="mh">有學習歷程證照代碼的數學檢定</div>
+<div class="lpt">${withCode.map(c => `<div class="lpc"><a href="../${c.id}/"><b>${esc(short(c))}</b></a><table>${c.lp.codes.map(([n, k]) => `<tr><td>${esc(n)}</td><td class="k">${esc(k)}</td></tr>`).join('')}</table>${c.lp.note ? `<p>${esc(c.lp.note)}</p>` : ''}<p class="src">來源：<a href="${encodeURI(decodeURI(c.lp.src))}" target="_blank" rel="noopener">${esc(c.lp.srcT)} ↗</a></p></div>`).join('')}</div>
+${noCode.length ? `<div class="mh">沒有代碼的</div>${noCode.map(c => `<p class="sum"><a href="../${c.id}/">${esc(short(c))}</a>：${esc(c.lp.note)}。</p>`).join('')}` : ''}
+<div class="mh">怎麼登錄？</div>
+<p class="sum">高中生把成績單或證書上傳到學習歷程「多元表現」的「檢定證照」，搜尋證照名稱或輸入上面的代碼就能找到。像 TRML、高中數學學科能力競賽這類比賽，屬於「競賽表現」，由學校協助登錄，不需要證照代碼。</p>
+<div class="notice pn"><b>代碼以教育部學習歷程平台的證照清單為準。</b><br>這裡只列出我們在官方簡章查得到代碼的檢定，最後整理 ${ASOF.replace(/-/g,'/')}。發現有新代碼或錯誤，歡迎<a href="mailto:${mail}?subject=${encodeURIComponent('數競通回報：學習歷程代碼')}">來信告訴我們</a>。</div>`;
+  const css = `.lpt{display:grid;gap:10px}.lpc{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 14px}.lpc>a{text-decoration:none;color:var(--text)}.lpc b{font-size:15.5px}
+.lpc table{width:100%;border-collapse:collapse;margin-top:8px;font-size:14px}.lpc td{padding:6px 0;border-top:1px solid var(--line)}.lpc td.k{text-align:right;font-weight:900;color:var(--or2);font-family:ui-monospace,Menlo,monospace;letter-spacing:1px}
+.lpc p{margin:6px 0 0;font-size:12.5px;color:var(--mut)}.lpc .src a{color:var(--mut)}`;
+  const n = withCode.reduce((a, c) => a + c.lp.codes.length, 0);
+  return shell({slug:'lp', title:`數學檢定學習歷程代碼整理：AMC、UKMT、澳洲 AMC、TMT（${n} 個代碼）｜數競通`, ogt:'數學檢定學習歷程證照代碼整理',
+    desc:`哪些數學檢定可以登錄學習歷程？整理 ${withCode.map(c => short(c).split(/\s/)[0]).join('、')} 的學習歷程證照代碼，附官方簡章來源。`,
+    h1:'數學檢定學習歷程證照代碼整理', sub:`高中生常問：數學比賽、檢定的成績可以放進學習歷程嗎？下面整理我們在官方簡章查到的證照代碼，共 ${n} 個，點比賽名稱可以看考試日期和報名方式。`, body, extraCss: css});
+}
+for (const [slug, fn] of [['deadlines', deadlinesPage], ['results', resultsPage], ['lp', lpPage]]) { const d = path.join(OUT, slug); fs.mkdirSync(d, {recursive: true}); fs.writeFileSync(path.join(d, 'index.html'), fn()); }
 // sitemap
-const urls = [SITE, ...Object.keys(LV).map(k => SITE + 'guide/' + k + '/'), ...COMPS.map(c => SITE + c.id + '/')];
+const urls = [SITE, SITE + 'deadlines/', SITE + 'results/', SITE + 'lp/', ...Object.keys(LV).map(k => SITE + 'guide/' + k + '/'), ...COMPS.map(c => SITE + c.id + '/')];
 fs.writeFileSync(path.join(OUT, 'sitemap.xml'),
   `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls.map(u => `<url><loc>${u}</loc><lastmod>${ASOF}</lastmod></url>`).join('\n')}\n</urlset>\n`);
 console.log('built', COMPS.length, 'pages →', OUT);

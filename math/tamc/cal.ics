@@ -1,0 +1,67 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//數競通//TW
+CALSCALE:GREGORIAN
+METHOD:PUBLISH
+X-WR-CALNAME:超越盃 T&AMC 全國競賽
+BEGIN:VEVENT
+UID:tamc-result-2027-01-06-0@shujingtong
+DTSTAMP:20261226T000000Z
+DTSTART;VALUE=DATE:20270106
+DTEND;VALUE=DATE:20270107
+SUMMARY:超越盃 T&AMC 全國競賽 放榜
+DESCRIPTION:15:00 公布個人成績；1/6 15:00～1/9 23:59 可申請複
+ 查\nhttps://smartlife1210-ship-it.github.io/math/tamc/
+URL:https://smartlife1210-ship-it.github.io/math/tamc/
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:超越盃 T&AMC 全國競賽 放榜
+TRIGGER:-P1D
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:tamc-result-2027-01-21-1@shujingtong
+DTSTAMP:20261226T000000Z
+DTSTART;VALUE=DATE:20270121
+DTEND;VALUE=DATE:20270122
+SUMMARY:超越盃 T&AMC 全國競賽 放榜
+DESCRIPTION:15:00 公布正式成績與得獎名單\nhttps://smartlife121
+ 0-ship-it.github.io/math/tamc/
+URL:https://smartlife1210-ship-it.github.io/math/tamc/
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:超越盃 T&AMC 全國競賽 放榜
+TRIGGER:-P1D
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:tamc-award-2027-02-17-2@shujingtong
+DTSTAMP:20261226T000000Z
+DTSTART;VALUE=DATE:20270217
+DTEND;VALUE=DATE:20270218
+SUMMARY:超越盃 T&AMC 全國競賽 頒獎／寄送
+DESCRIPTION:成績診斷報告、參賽證明、獎狀寄出\nhttps://sma
+ rtlife1210-ship-it.github.io/math/tamc/
+URL:https://smartlife1210-ship-it.github.io/math/tamc/
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:超越盃 T&AMC 全國競賽 頒獎／寄送
+TRIGGER:-P1D
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:tamc-award-2027-02-23-3@shujingtong
+DTSTAMP:20261226T000000Z
+DTSTART;VALUE=DATE:20270223
+DTEND;VALUE=DATE:20270312
+SUMMARY:超越盃 T&AMC 全國競賽 頒獎／寄送
+DESCRIPTION:獎盃、獎牌專送學校\nhttps://smartlife1210-ship-it.gi
+ thub.io/math/tamc/
+URL:https://smartlife1210-ship-it.github.io/math/tamc/
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:超越盃 T&AMC 全國競賽 頒獎／寄送
+TRIGGER:-P1D
+END:VALARM
+END:VEVENT
+END:VCALENDAR

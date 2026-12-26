@@ -1,0 +1,52 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//數競通//TW
+CALSCALE:GREGORIAN
+METHOD:PUBLISH
+X-WR-CALNAME:跨越盃 全國數學能力競賽
+BEGIN:VEVENT
+UID:kuayue-reg_close-2026-12-31-0@shujingtong
+DTSTAMP:20261226T000000Z
+DTSTART;VALUE=DATE:20261231
+DTEND;VALUE=DATE:20270101
+SUMMARY:跨越盃 全國數學能力競賽 報名截止
+DESCRIPTION:網路報名截止\nhttps://smartlife1210-ship-it.github.io/m
+ ath/kuayue/
+URL:https://smartlife1210-ship-it.github.io/math/kuayue/
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:跨越盃 全國數學能力競賽 報名截止
+TRIGGER:-P1D
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:kuayue-exam-2027-01-10-1@shujingtong
+DTSTAMP:20261226T000000Z
+DTSTART;VALUE=DATE:20270110
+DTEND;VALUE=DATE:20270111
+SUMMARY:跨越盃 全國數學能力競賽 考試
+DESCRIPTION:9:00–11:00（國小組到 10:30），線上\nhttps://smartl
+ ife1210-ship-it.github.io/math/kuayue/
+URL:https://smartlife1210-ship-it.github.io/math/kuayue/
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:跨越盃 全國數學能力競賽 考試
+TRIGGER:-P1D
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:kuayue-result-2027-01-22-2@shujingtong
+DTSTAMP:20261226T000000Z
+DTSTART;VALUE=DATE:20270122
+DTEND;VALUE=DATE:20270123
+SUMMARY:跨越盃 全國數學能力競賽 放榜
+DESCRIPTION:公布前 10 位獲獎名單\nhttps://smartlife1210-ship-it.g
+ ithub.io/math/kuayue/
+URL:https://smartlife1210-ship-it.github.io/math/kuayue/
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:跨越盃 全國數學能力競賽 放榜
+TRIGGER:-P1D
+END:VALARM
+END:VEVENT
+END:VCALENDAR

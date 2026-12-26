@@ -1,0 +1,83 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//數競通//TW
+CALSCALE:GREGORIAN
+METHOD:PUBLISH
+X-WR-CALNAME:WMI 世界數學邀請賽 臺灣選拔賽
+BEGIN:VEVENT
+UID:wmi-ticket-2026-12-24-0@shujingtong
+DTSTAMP:20261226T000000Z
+DTSTART;VALUE=DATE:20261224
+DTEND;VALUE=DATE:20270104
+SUMMARY:WMI 世界數學邀請賽 臺灣選拔賽 准考證
+DESCRIPTION:12/24 14:00 起至考試當天，登入報名系統（學習
+ 互聯網）查詢、列印准考證\nhttps://smartlife1210-ship-it.gith
+ ub.io/math/wmi/
+URL:https://smartlife1210-ship-it.github.io/math/wmi/
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:WMI 世界數學邀請賽 臺灣選拔賽 准考證
+TRIGGER:-P1D
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:wmi-exam-2027-01-03-1@shujingtong
+DTSTAMP:20261226T000000Z
+DTSTART;VALUE=DATE:20270103
+DTEND;VALUE=DATE:20270104
+SUMMARY:WMI 世界數學邀請賽 臺灣選拔賽 考試
+DESCRIPTION:10:00–10:40 第一試、10:50–11:30 第二試，單選題
+ \nhttps://smartlife1210-ship-it.github.io/math/wmi/
+URL:https://smartlife1210-ship-it.github.io/math/wmi/
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:WMI 世界數學邀請賽 臺灣選拔賽 考試
+TRIGGER:-P1D
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:wmi-result-2027-02-03-2@shujingtong
+DTSTAMP:20261226T000000Z
+DTSTART;VALUE=DATE:20270203
+DTEND;VALUE=DATE:20270204
+SUMMARY:WMI 世界數學邀請賽 臺灣選拔賽 放榜
+DESCRIPTION:16:00 起開放查詢個人分數與排名，不提供成績
+ 複查\nhttps://smartlife1210-ship-it.github.io/math/wmi/
+URL:https://smartlife1210-ship-it.github.io/math/wmi/
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:WMI 世界數學邀請賽 臺灣選拔賽 放榜
+TRIGGER:-P1D
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:wmi-award-2027-02-22-3@shujingtong
+DTSTAMP:20261226T000000Z
+DTSTART;VALUE=DATE:20270222
+DTEND;VALUE=DATE:20270223
+SUMMARY:WMI 世界數學邀請賽 臺灣選拔賽 頒獎／寄送
+DESCRIPTION:起陸續平信寄發獎項\nhttps://smartlife1210-ship-it.gi
+ thub.io/math/wmi/
+URL:https://smartlife1210-ship-it.github.io/math/wmi/
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:WMI 世界數學邀請賽 臺灣選拔賽 頒獎／寄送
+TRIGGER:-P1D
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:wmi-final-2027-07-10-4@shujingtong
+DTSTAMP:20261226T000000Z
+DTSTART;VALUE=DATE:20270710
+DTEND;VALUE=DATE:20270715
+SUMMARY:WMI 世界數學邀請賽 臺灣選拔賽 決賽
+DESCRIPTION:國際總決賽在日本大阪，金銀銅獎可受邀參加\
+ nhttps://smartlife1210-ship-it.github.io/math/wmi/
+URL:https://smartlife1210-ship-it.github.io/math/wmi/
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:WMI 世界數學邀請賽 臺灣選拔賽 決賽
+TRIGGER:-P1D
+END:VALARM
+END:VEVENT
+END:VCALENDAR

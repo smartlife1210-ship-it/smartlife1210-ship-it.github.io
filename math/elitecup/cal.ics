@@ -1,0 +1,22 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//數競通//TW
+CALSCALE:GREGORIAN
+METHOD:PUBLISH
+X-WR-CALNAME:優數盃 國際數學精英賽
+BEGIN:VEVENT
+UID:elitecup-reg_open-2027-04-15-0@shujingtong
+DTSTAMP:20261226T000000Z
+DTSTART;VALUE=DATE:20270415
+DTEND;VALUE=DATE:20270416
+SUMMARY:優數盃 國際數學精英賽 開放報名
+DESCRIPTION:12:00 開放報名（OMC 簡章時程表）\nhttps://smartlif
+ e1210-ship-it.github.io/math/elitecup/
+URL:https://smartlife1210-ship-it.github.io/math/elitecup/
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:優數盃 國際數學精英賽 開放報名
+TRIGGER:-P1D
+END:VALARM
+END:VEVENT
+END:VCALENDAR

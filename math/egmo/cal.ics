@@ -1,0 +1,52 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//數競通//TW
+CALSCALE:GREGORIAN
+METHOD:PUBLISH
+X-WR-CALNAME:EGMO 歐洲女子數學奧林匹亞 選訓
+BEGIN:VEVENT
+UID:egmo-train-2026-12-25-0@shujingtong
+DTSTAMP:20261226T000000Z
+DTSTART;VALUE=DATE:20261225
+DTEND;VALUE=DATE:20261228
+SUMMARY:EGMO 歐洲女子數學奧林匹亞 選訓 培訓
+DESCRIPTION:TGMO 第 3 次培訓\nhttps://smartlife1210-ship-it.github.io
+ /math/egmo/
+URL:https://smartlife1210-ship-it.github.io/math/egmo/
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:EGMO 歐洲女子數學奧林匹亞 選訓 培訓
+TRIGGER:-P1D
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:egmo-exam-2026-12-26-1@shujingtong
+DTSTAMP:20261226T000000Z
+DTSTART;VALUE=DATE:20261226
+DTEND;VALUE=DATE:20261228
+SUMMARY:EGMO 歐洲女子數學奧林匹亞 選訓 考試
+DESCRIPTION:複選（各 4.5 小時）\nhttps://smartlife1210-ship-it.git
+ hub.io/math/egmo/
+URL:https://smartlife1210-ship-it.github.io/math/egmo/
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:EGMO 歐洲女子數學奧林匹亞 選訓 考試
+TRIGGER:-P1D
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:egmo-final-2027-04-11-2@shujingtong
+DTSTAMP:20261226T000000Z
+DTSTART;VALUE=DATE:20270411
+DTEND;VALUE=DATE:20270418
+SUMMARY:EGMO 歐洲女子數學奧林匹亞 選訓 決賽
+DESCRIPTION:EGMO 2027 克羅埃西亞史賓尼克\nhttps://smartlife1210-
+ ship-it.github.io/math/egmo/
+URL:https://smartlife1210-ship-it.github.io/math/egmo/
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:EGMO 歐洲女子數學奧林匹亞 選訓 決賽
+TRIGGER:-P1D
+END:VALARM
+END:VEVENT
+END:VCALENDAR

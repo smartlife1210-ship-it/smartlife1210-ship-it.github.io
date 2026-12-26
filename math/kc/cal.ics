@@ -1,0 +1,37 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//數競通//TW
+CALSCALE:GREGORIAN
+METHOD:PUBLISH
+X-WR-CALNAME:康軒卓越盃 全國素養競賽
+BEGIN:VEVENT
+UID:kc-award-2027-01-09-0@shujingtong
+DTSTAMP:20261226T000000Z
+DTSTART;VALUE=DATE:20270109
+DTEND;VALUE=DATE:20270110
+SUMMARY:康軒卓越盃 全國素養競賽 頒獎／寄送
+DESCRIPTION:頒獎典禮\nhttps://smartlife1210-ship-it.github.io/math/kc
+ /
+URL:https://smartlife1210-ship-it.github.io/math/kc/
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:康軒卓越盃 全國素養競賽 頒獎／寄送
+TRIGGER:-P1D
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:kc-award-2027-01-30-1@shujingtong
+DTSTAMP:20261226T000000Z
+DTSTART;VALUE=DATE:20270130
+DTEND;VALUE=DATE:20270131
+SUMMARY:康軒卓越盃 全國素養競賽 頒獎／寄送
+DESCRIPTION:成績單、獎狀（牌）寄送完成\nhttps://smartlife121
+ 0-ship-it.github.io/math/kc/
+URL:https://smartlife1210-ship-it.github.io/math/kc/
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:康軒卓越盃 全國素養競賽 頒獎／寄送
+TRIGGER:-P1D
+END:VALARM
+END:VEVENT
+END:VCALENDAR

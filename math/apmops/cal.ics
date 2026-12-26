@@ -1,0 +1,51 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//數競通//TW
+CALSCALE:GREGORIAN
+METHOD:PUBLISH
+X-WR-CALNAME:小學數學奧林匹亞第 26 屆
+BEGIN:VEVENT
+UID:apmops-train-2026-12-12-0@shujingtong
+DTSTAMP:20261226T000000Z
+DTSTART;VALUE=DATE:20261212
+DTEND;VALUE=DATE:20270328
+SUMMARY:小學數學奧林匹亞第 26 屆 培訓
+DESCRIPTION:第一階段培訓 8 次\nhttps://smartlife1210-ship-it.githu
+ b.io/math/apmops/
+URL:https://smartlife1210-ship-it.github.io/math/apmops/
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:小學數學奧林匹亞第 26 屆 培訓
+TRIGGER:-P1D
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:apmops-exam-2027-04-17-1@shujingtong
+DTSTAMP:20261226T000000Z
+DTSTART;VALUE=DATE:20270417
+DTEND;VALUE=DATE:20270418
+SUMMARY:小學數學奧林匹亞第 26 屆 考試
+DESCRIPTION:決賽\nhttps://smartlife1210-ship-it.github.io/math/apmops/
+URL:https://smartlife1210-ship-it.github.io/math/apmops/
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:小學數學奧林匹亞第 26 屆 考試
+TRIGGER:-P1D
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:apmops-final-2027-05-27-2@shujingtong
+DTSTAMP:20261226T000000Z
+DTSTART;VALUE=DATE:20270527
+DTEND;VALUE=DATE:20270531
+SUMMARY:小學數學奧林匹亞第 26 屆 決賽
+DESCRIPTION:新加坡 APMOPS 邀請賽\nhttps://smartlife1210-ship-it.git
+ hub.io/math/apmops/
+URL:https://smartlife1210-ship-it.github.io/math/apmops/
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:小學數學奧林匹亞第 26 屆 決賽
+TRIGGER:-P1D
+END:VALARM
+END:VEVENT
+END:VCALENDAR

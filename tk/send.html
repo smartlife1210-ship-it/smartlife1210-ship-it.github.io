@@ -1,4 +1,0 @@
-<!doctype html><meta charset="utf-8"><script>
-addEventListener('message',async e=>{if(!e.data||!e.data.get)return;const r=await fetch(e.data.get);const b=await r.blob();e.source.postMessage({name:e.data.name,blob:b,size:b.size},'*');});
-parent.postMessage({ready:1},'*');
-</script>

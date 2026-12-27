@@ -4,10 +4,11 @@
 資料 data.json 由 extract.py 從遊戲裡抓（遊戲開新角色、新章節後重抓、重跑，再把 TODAY 換成當天）。
 角色圖來自 wafer-factory 的 puzzle-app/assets/chars（CHARS 環境變數可改路徑）。"""
 import json,sys,os,re,html
+from urllib.parse import quote
 from PIL import Image
 HERE=os.path.dirname(os.path.abspath(__file__)); OUT=os.path.abspath(sys.argv[1]); PV='--preview' in sys.argv
 CHARS=os.environ.get('CHARS','/home/claude/pz11/puzzle-app/assets/chars')
-TODAY='2026/12/24'; ISO='2026-12-24'
+TODAY='2026/12/24'; ISO='2026-12-28'
 SITE='https://smartlife1210-ship-it.github.io/leekpuzzle/'
 D=json.load(open(f'{HERE}/data.json')); CSS=open(f'{HERE}/style.css').read(); JS=open(f'{HERE}/practice.js').read()
 A=D['attr']; NC=len(D['cards']); OPEN=14   # 目前開放到第幾章
@@ -20,6 +21,13 @@ ICO={'':'<path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z"/>',
 'guide':'<path d="M4 5a2 2 0 0 1 2-2h13v18H6a2 2 0 0 1-2-2zM8 8h7M8 12h7"/>',
 'taigu-crash':'<path d="M3 5l6 7 4-4 8 10M21 12v6h-6"/>'}
 TABS=[('','首頁'),('practice','轉珠練習'),('characters','角色圖鑑'),('guide','攻略'),('taigu-crash','股災史')]
+PLAY='https://play.google.com/store/apps/details?id=com.leekpuzzle.game'   # Android 12/27 上架
+def play(ct): return PLAY+'&amp;referrer='+quote(f'utm_source={ct}&utm_medium=web')
+# 依裝置：Android 只看到 Google Play、iPhone 只看到 App Store、電腦兩個都看到（首頁另外有自己的一份，見 home_head.html、home_tail.html，廣告代碼也在那裡）
+DEV="""<script>(function(){var u=navigator.userAgent||'';var A=/Android/i.test(u),I=/iPhone|iPad|iPod/i.test(u)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);document.documentElement.classList.add(A?'isA':(I?'isI':'isD'));})();</script>
+<style>html.isA .get .ap,html.isI .get .gp{display:none}html:not(.isA):not(.isI) .get .gp{background:#1a1a1a;border-color:#fff;box-shadow:0 6px 0 #000}</style>
+"""
+DEV_TAIL="""<script>if(document.documentElement.classList.contains('isA')){var d=document.querySelector('a.dl');if(d){d.href='%s';d.setAttribute('data-goatcounter-click','leekpuzzle-download-play-bar')}}</script>"""
 def UP(cur): return '../'*len([x for x in cur.split('/') if x])
 def link(cur,to):
   up=UP(cur)
@@ -52,7 +60,7 @@ def page(cur,title,desc,body,css='',js='',og=None,ld=None,typ='website',barcls='
 <link rel="icon" href="{up}icon.webp">
 {lds}<style>
 {CSS}{css}</style>
-</head>
+{DEV if cur else open(HERE+'/home_head.html').read()}</head>
 <body>
 <header class="top {barcls}"><div class="in"><a class="brand" href="{link(cur,'')}"><img src="{up}icon.webp" alt="" width="36" height="36">韭菜轉珠</a><nav aria-label="主選單">{tabs(cur,0)}</nav><a class="dl" data-goatcounter-click="leekpuzzle-download-bar" href="{app('web_bar')}">免費下載</a></div></header>
 <main class="in">
@@ -60,17 +68,17 @@ def page(cur,title,desc,body,css='',js='',og=None,ld=None,typ='website',barcls='
 </main>
 <footer class="in"><p>韭菜轉珠・思潮行者工作室出品・資料更新 {TODAY}</p>
 <p>免費下載，App 內購買為選購。遊戲裡的公司都用暱稱，角色、劇情和數字是遊戲內容，不是投資建議。</p>
-<p><a href="https://claude.ai/artifact/QqEX8sLVh1AVNb51S3Ladf#privacy">隱私權政策</a>・<a href="https://claude.ai/artifact/QqEX8sLVh1AVNb51S3Ladf#support">客服與聯絡</a>・<a href="https://www.facebook.com/share/193R9pFA4n/">臉書粉專</a></p></footer>
+{"" if cur else "<p>本頁用 Meta 像素、Google 廣告代碼和 GoatCounter 統計廣告成效（例如有沒有人按下載），不收集姓名、電話、Email 等個人資料。</p>"+chr(10)}<p><a href="https://claude.ai/artifact/QqEX8sLVh1AVNb51S3Ladf#privacy">隱私權政策</a>・<a href="https://claude.ai/artifact/QqEX8sLVh1AVNb51S3Ladf#support">客服與聯絡</a>・<a href="https://www.facebook.com/share/193R9pFA4n/">臉書粉專</a></p></footer>
 <nav class="tabbar {barcls}" aria-label="主選單">{tabs(cur,1)}</nav>
 {js}
 {GC}
-</body>
+{(DEV_TAIL%html.unescape(play('web_bar'))+chr(10)) if cur else open(HERE+'/home_tail.html').read()}</body>
 </html>
 '''
   p=os.path.join(OUT,cur); os.makedirs(p,exist_ok=True); open(os.path.join(p,'index.html'),'w').write(h)
 def get(cur,t,p,ct):
   up=UP(cur)
-  return f'<div class="get"><b class="t">{t}</b><p>{p}</p><a class="cta" data-goatcounter-click="leekpuzzle-download-{ct}" href="{app("web_"+ct)}"><img src="{up}icon.webp" alt="" width="34" height="34">韭菜轉珠・免費下載</a><span class="note">目前支援 iPhone，Android 版準備中</span></div>'
+  return f'<div class="get"><b class="t">{t}</b><p>{p}</p><a class="cta ap" data-goatcounter-click="leekpuzzle-download-{ct}" href="{app("web_"+ct)}"><img src="{up}icon.webp" alt="" width="34" height="34">App Store 免費下載</a><a class="cta gp" data-goatcounter-click="leekpuzzle-download-play-{ct}" href="{play("web_"+ct)}"><img src="{up}icon.webp" alt="" width="34" height="34">Google Play 免費下載</a><span class="note">iPhone、Android 都能免費玩</span></div>'
 def svg(k,s=30): return f'<svg class="orb" viewBox="-48 -48 96 96" width="{s}" height="{s}" aria-hidden="true">{D["runes"][k]}</svg>'
 def pic(src,dst,h):
   p=os.path.join(OUT,'img',dst); os.makedirs(os.path.dirname(p),exist_ok=True)
@@ -113,7 +121,7 @@ def more(cur):
   return '<div class="more">'+''.join(f'<a href="{link(cur,k)}"><img src="{up}{v[0]}" alt="" width="72" height="72" loading="lazy"><span><b>{v[1]}</b><span>{v[2]}</span></span></a>' for k,v in MORE.items() if k!=cur.split('/')[0])+'</div>'
 faq=[('要錢嗎？','免費下載，遊戲裡沒有廣告。想買鑽石或通行證可以自己選，不買也能玩。'),
 ('不懂股票可以玩嗎？','可以。會把三顆同色的珠子排在一起就會玩，劇情會順便用白話講台股發生過什麼事。'),
-('有 Android 版嗎？','目前支援 iPhone，Android 版準備中。'),
+('有 Android 版嗎？','有！iPhone 和 Android 都能免費下載：iPhone 到 App Store、Android 到 Google Play 搜尋「韭菜轉珠」。'),
 ('抽卡機率是多少？','一般卡池抽到六星角色的機率是 3%，最多 50 抽一定會有一位。打贏第一關另外送免費十連，保證有一位六星。每個卡池的機率在遊戲裡都看得到。'),
 ('換手機進度會不見嗎？','不會。在設定裡綁定帳號，或記下引繼碼和密碼，新手機就能接著玩。'),
 ('是投資建議嗎？','不是。遊戲裡的公司都用暱稱，角色能力和真實股價無關。')]
@@ -124,7 +132,8 @@ home=f'''<script>if(/[?&]src=fb/.test(location.search))document.documentElement.
 <div class="txt"><h1 class="q"><span class="vA">空軍又來了，<br><b>把牠們轉下來！</b></span><span class="vB">這盤珠子，你能轉<b>幾連</b>？</span></h1>
 <p class="lead">《韭菜轉珠》是台股題材的轉珠 RPG 手遊。拖一顆珠子，三顆同色就消掉，一回合連越多，打得越痛。台灣50 變成一隻隻角色，<span class="vA">陪你打倒一路作空台股的空軍。</span><span class="vB">從 1990 萬點崩盤一路打到 AI 行情。</span></p>
 <a class="cta" id="cta1" data-goatcounter-click="leekpuzzle-download-top" href="{app('lp_web')}"><img src="icon.webp" alt="" width="34" height="34">韭菜轉珠・免費下載</a>
-<div class="tags"><span>iPhone 免費</span><span>遊戲裡沒有廣告</span><span>一關 1～2 分鐘</span></div></div></div>
+<a class="cta gp" id="gp1" data-goatcounter-click="leekpuzzle-download-play-top" href="https://play.google.com/store/apps/details?id=com.leekpuzzle.game"><img src="icon.webp" alt="" width="34" height="34">韭菜轉珠・免費下載</a>
+<div class="tags"><span>iPhone・Android 免費</span><span>遊戲裡沒有廣告</span><span>一關 1～2 分鐘</span></div></div></div>
 <section class="vA"><h2>空軍通緝榜</h2>
 <p class="sub">台股每次大跌，都有牠們在搞鬼。以前只能看著跌，這次換你打回去。</p>
 <div class="want">'''+''.join(f'<a href="{link("","guide")}#ch{i}" class="r{i%3}"><i>通緝</i><img src="img/b{i:02d}.webp" alt="韭菜轉珠第 {i} 章魔王 {BOSS[i]}" loading="lazy"><b>{BOSS[i]}</b><small>{t}</small></a>' for i,t in WANT)+f'''</div></section>
@@ -139,14 +148,15 @@ home=f'''<script>if(/[?&]src=fb/.test(location.search))document.documentElement.
 <h2>常見問題</h2>
 <div class="card">'''+''.join(f'<p><b>{q}</b><br>{a}</p>' for q,a in faq)+f'''</div>
 <a class="cta" id="cta2" data-goatcounter-click="leekpuzzle-download-bottom" href="{app('lp_web')}"><img src="icon.webp" alt="" width="34" height="34">韭菜轉珠・免費下載</a>
-<div class="sticky" id="sticky"><a class="cta" data-goatcounter-click="leekpuzzle-download-sticky" href="{app('lp_web')}">App Store 免費下載</a></div>'''
+<a class="cta gp" id="gp2" data-goatcounter-click="leekpuzzle-download-play-bottom" href="https://play.google.com/store/apps/details?id=com.leekpuzzle.game"><img src="icon.webp" alt="" width="34" height="34">韭菜轉珠・免費下載</a>
+<div class="sticky" id="sticky"><a class="cta" id="stA" data-goatcounter-click="leekpuzzle-download-sticky" href="{app('lp_web')}">App Store 免費下載</a><a class="cta gp" id="stG" data-goatcounter-click="leekpuzzle-download-play-sticky" href="https://play.google.com/store/apps/details?id=com.leekpuzzle.game">Google Play 免費下載</a></div>'''
 home_js='''<script>
 (function(){var q=new URLSearchParams(location.search).get('src')||'web';var ct='lp_'+q.replace(/[^a-z0-9]/gi,'').slice(0,20);document.querySelectorAll('a[href*="apps.apple.com"]').forEach(function(a){a.href='https://apps.apple.com/tw/app/id6838192082?pt=129766516&ct='+ct+'&mt=8';});})();
-var st=document.getElementById('sticky'),c1=document.getElementById('cta1'),c2=document.getElementById('cta2');
+var st=document.getElementById('sticky'),_A=document.documentElement.classList.contains('isA'),c1=document.getElementById(_A?'gp1':'cta1'),c2=document.getElementById(_A?'gp2':'cta2');
 setInterval(function(){var v=function(x){var r=x.getBoundingClientRect();return r.bottom>0&&r.top<innerHeight};st.classList.toggle('on',!v(c1)&&!v(c2))},400);
 </script>'''
-page('','韭菜轉珠｜台股題材轉珠 RPG 手遊，iPhone 免費下載','韭菜轉珠是台股題材的轉珠 RPG 手遊：三顆同色就消、連越多打越痛，台灣50 變成角色，從萬點崩盤打到 AI 行情。iPhone 免費下載，遊戲裡沒有廣告。',home,home_css,home_js,og='韭菜轉珠｜這盤珠子，你能轉幾連？',barcls='home',
- ld=[{"@context":"https://schema.org","@type":["VideoGame","MobileApplication"],"name":"韭菜轉珠","url":SITE,"image":SITE+"og.jpg","description":"台股題材的轉珠 RPG 手遊","inLanguage":"zh-Hant-TW","genre":["轉珠","益智","角色扮演"],"gamePlatform":"iOS","operatingSystem":"iOS","applicationCategory":"GameApplication","author":{"@type":"Organization","name":"思潮行者工作室","url":"https://smartlife1210-ship-it.github.io/"},"installUrl":"https://apps.apple.com/tw/app/id6838192082","offers":{"@type":"Offer","price":"0","priceCurrency":"TWD"}}])
+page('','韭菜轉珠｜台股題材轉珠 RPG 手遊，iPhone、Android 免費下載','韭菜轉珠是台股題材的轉珠 RPG 手遊：三顆同色就消、連越多打越痛，台灣50 變成角色，從萬點崩盤打到 AI 行情。iPhone、Android 免費下載，遊戲裡沒有廣告。',home,home_css,home_js,og='韭菜轉珠｜這盤珠子，你能轉幾連？',barcls='home',
+ ld=[{"@context":"https://schema.org","@type":["VideoGame","MobileApplication"],"name":"韭菜轉珠","url":SITE,"image":SITE+"og.jpg","description":"台股題材的轉珠 RPG 手遊","inLanguage":"zh-Hant-TW","genre":["轉珠","益智","角色扮演"],"gamePlatform":["iOS","Android"],"operatingSystem":"iOS, Android","applicationCategory":"GameApplication","author":{"@type":"Organization","name":"思潮行者工作室","url":"https://smartlife1210-ship-it.github.io/"},"installUrl":"https://apps.apple.com/tw/app/id6838192082","offers":{"@type":"Offer","price":"0","priceCurrency":"TWD"}}])
 
 # ---------- 轉珠練習 ----------
 def mini(rows,path=None,hl=()):

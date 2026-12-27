@@ -1,0 +1,8 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://smartlife1210-ship-it.github.io/ironmate-site/sitemap.xml
+Sitemap: https://smartlife1210-ship-it.github.io/math/sitemap.xml
+Sitemap: https://smartlife1210-ship-it.github.io/hongbaoben/sitemap.xml
+Sitemap: https://smartlife1210-ship-it.github.io/leekpuzzle/sitemap.xml
+Sitemap: https://smartlife1210-ship-it.github.io/ai-server/sitemap.xml

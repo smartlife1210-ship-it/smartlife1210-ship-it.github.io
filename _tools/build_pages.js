@@ -49,6 +49,7 @@ const orgName = c => c.org.split('；')[0].replace(/（.*?）/g,'').trim();
 function faqs(c) {
   const sn = short(c), evs = c.events.slice().sort((a,b)=>key(a)-key(b)), Q = [];
   const fx = e => fmtDY(e) + (isEst(e) ? '（依上屆推估）' : '') + (e.note ? '，' + e.note : '');
+  if (c.intro) Q.push([`${sn}是什麼比賽？`, c.intro]);
   Q.push([`${sn}報名費多少？`, `${c.fee}${c.feeNote ? '（' + c.feeNote + '）' : ''}。`]);
   Q.push([`哪些年級可以參加${sn}？`, `${c.gradeText}。${c.cross ? '跨年級：' + c.cross + '。' : ''}${c.elig ? c.elig : ''}`]);
   const rc = evs.filter(e => e.t === 'reg_close'); if (rc.length) Q.push([`${sn} ${c.season} 報名到什麼時候？`, rc.map(fx).join('；') + '。']);
@@ -139,6 +140,7 @@ h1{font-size:26px;line-height:1.35;margin:0 0 8px;font-weight:900}
 .calall a{font-size:13px;color:var(--text);text-decoration:none;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:8px 12px}
 .calall a:hover{border-color:var(--or)}
 .faq b{display:block;margin-top:12px;font-size:14.5px}.faq p{margin:4px 0 0;font-size:14px;color:#c9ccd1;line-height:1.7}
+.intro{margin:6px 0 4px;font-size:15px;line-height:1.8;color:#dfe2e6}
 .nextbox{background:var(--orbg);border:1px solid #4a3b1f;border-radius:14px;padding:12px 16px;margin:16px 0 4px;font-size:15px;line-height:1.6}
 .nextbox small{display:block;font-size:11.5px;color:#efcf94;margin-bottom:2px}
 .nextbox b{font-size:17px;margin-right:6px}.nextbox .tag{margin-left:8px;vertical-align:2px}
@@ -165,6 +167,7 @@ h1{font-size:26px;line-height:1.35;margin:0 0 8px;font-weight:900}
 <p class="sum">${esc(desc.replace('完整時程、比賽關卡與官方簡章連結一頁看完。', ''))}</p>
 ${nextBox}
 ${shareRow}
+${c.intro ? `<h2 class="h4">${esc(short(c))}是什麼比賽？</h2><p class="intro">${esc(c.intro)}</p>` : ''}
 <div class="facts">
  <div class="fact"><small>適合年級</small><div>${esc(c.gradeText)}</div></div>
  <div class="fact"><small>跨年級</small><div>${esc(c.cross || '以簡章為準')}</div></div>

@@ -6,3 +6,4 @@ Sitemap: https://smartlife1210-ship-it.github.io/math/sitemap.xml
 Sitemap: https://smartlife1210-ship-it.github.io/hongbaoben/sitemap.xml
 Sitemap: https://smartlife1210-ship-it.github.io/leekpuzzle/sitemap.xml
 Sitemap: https://smartlife1210-ship-it.github.io/ai-server/sitemap.xml
+Sitemap: https://smartlife1210-ship-it.github.io/burger-days/sitemap.xml

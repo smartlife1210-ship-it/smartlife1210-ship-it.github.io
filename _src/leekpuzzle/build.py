@@ -63,6 +63,7 @@ def page(cur,title,desc,body,css='',js='',og=None,ld=None,typ='website',barcls='
 {DEV if cur else open(HERE+'/home_head.html').read()}</head>
 <body>
 <header class="top {barcls}"><div class="in"><a class="brand" href="{link(cur,'')}"><img src="{up}icon.webp" alt="" width="36" height="36">韭菜轉珠</a><nav aria-label="主選單">{tabs(cur,0)}</nav><a class="dl" data-goatcounter-click="leekpuzzle-download-bar" href="{app('web_bar')}">免費下載</a></div></header>
+<script>if(document.documentElement.classList.contains('isD')){{var _d=document.querySelector('a.dl'),_g=_d.cloneNode();_d.textContent='App Store';_g.textContent='Google Play';_g.className='dl gpb';_g.href='{html.unescape(play('web_bar'))}';_g.setAttribute('data-goatcounter-click','leekpuzzle-download-play-bar');_d.after(_g)}}</script>
 <main class="in">
 {body}
 </main>

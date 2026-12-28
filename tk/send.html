@@ -1,5 +1,0 @@
-<!doctype html><meta charset="utf-8"><meta name="robots" content="noindex"><script>
-const ok=['https://business.facebook.com','https://www.facebook.com'];
-addEventListener('message',async e=>{if(!ok.includes(e.origin)||!e.data||e.data.get!=='c.mp4')return;const r=await fetch('c.mp4');const b=await r.blob();e.source.postMessage({name:e.data.name,blob:b,size:b.size},e.origin);});
-for(const o of ok) parent.postMessage({ready:1},o);
-</script>

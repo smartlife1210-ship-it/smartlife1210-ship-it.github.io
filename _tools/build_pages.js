@@ -58,9 +58,18 @@ function faqs(c) {
   if (c.lp) Q.push([`${sn}可以登錄學習歷程嗎？`, c.lp.codes.length ? '可以，學習歷程證照代碼：' + c.lp.codes.map(x => x[0] + ' ' + x[1]).join('、') + '。' + (c.lp.note ? c.lp.note + '。' : '') : (c.lp.note || '簡章未列學習歷程代碼') + '。']);
   return Q;
 }
+function offer(c, url) {
+  const o = {'@type':'Offer', url:(c.links[0]||{}).u||url, priceCurrency:'TWD'};
+  const f = c.fee || '';
+  if (/免/.test(f)) o.price = 0;
+  else { const m = f.match(/([\d,]+)\s*元/); if (m && !/上屆/.test(f)) o.price = +m[1].replace(/,/g,''); }
+  const ro = c.events.find(e => e.t === 'reg_open' && /^\d{4}-\d{2}-\d{2}$/.test(e.d));
+  if (ro) o.validFrom = ro.d;
+  return o;
+}
 function jsonld(c, url) {
   const out = [];
-  c.events.filter(e => (e.t === 'exam' || e.t === 'final') && calOK(e)).forEach(e => out.push({'@context':'https://schema.org','@type':'Event',name:`${short(c)} ${c.season} ${T[e.t]}`,startDate:e.d,endDate:e.end||e.d,eventStatus:'https://schema.org/EventScheduled',eventAttendanceMode:'https://schema.org/OfflineEventAttendanceMode',location:{'@type':'Place',name:(c.stages.find(s=>s.p)||{}).p||'台灣各考區',address:{'@type':'PostalAddress',addressCountry:'TW'}},organizer:{'@type':'Organization',name:orgName(c)},description:`${c.name}（${c.gradeText}）${T[e.t]}。${e.note||''}`.trim(),url,image:SITE+'og/'+c.id+'.png'}));
+  c.events.filter(e => (e.t === 'exam' || e.t === 'final') && calOK(e)).forEach(e => out.push({'@context':'https://schema.org','@type':'Event',name:`${short(c)} ${c.season} ${T[e.t]}`,startDate:e.d,endDate:e.end||e.d,eventStatus:'https://schema.org/EventScheduled',eventAttendanceMode:'https://schema.org/OfflineEventAttendanceMode',location:{'@type':'Place',name:(c.stages.find(s=>s.p)||{}).p||'台灣各考區',address:{'@type':'PostalAddress',addressCountry:'TW'}},organizer:{'@type':'Organization',name:orgName(c),url:(c.links[0]||{}).u||url},performer:{'@type':'PerformingGroup',name:`${c.gradeText}參賽學生`},offers:offer(c,url),description:`${c.name}（${c.gradeText}）${T[e.t]}。${e.note||''}`.trim(),url,image:SITE+'og/'+c.id+'.png'}));
   out.push({'@context':'https://schema.org','@type':'FAQPage',mainEntity:faqs(c).map(([q,a])=>({'@type':'Question',name:q,acceptedAnswer:{'@type':'Answer',text:a}}))});
   out.push({'@context':'https://schema.org','@type':'BreadcrumbList',itemListElement:[{'@type':'ListItem',position:1,name:'數競通',item:SITE},{'@type':'ListItem',position:2,name:c.name,item:url}]});
   return out.map(o => `<script type="application/ld+json">${JSON.stringify(o).replace(/</g,'\\u003c')}</script>`).join('\n');

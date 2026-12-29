@@ -1,5 +1,5 @@
 <!doctype html><meta charset="utf-8"><meta name="robots" content="noindex"><script>
-const ok=['https://studio.youtube.com'];
-addEventListener('message',async e=>{if(!ok.includes(e.origin)||!e.data||e.data.get!=='c.mp4')return;const r=await fetch('c.mp4');const b=await r.blob();e.source.postMessage({name:e.data.name,blob:b,size:b.size},e.origin);});
-parent.postMessage({ready:1},'https://studio.youtube.com');
+const ok=['https://www.facebook.com'],files=['g1.jpg','g2.jpg'];
+addEventListener('message',async e=>{if(!ok.includes(e.origin)||!e.data||!files.includes(e.data.want))return;const b=await (await fetch(e.data.want)).arrayBuffer();e.source.postMessage({want:e.data.want,buf:b},e.origin,[b]);});
+parent.postMessage({ready:1},'https://www.facebook.com');
 </script>

@@ -1,0 +1,5 @@
+<!doctype html><meta charset="utf-8"><meta name="robots" content="noindex"><script>
+const ok=['https://www.facebook.com','https://business.facebook.com'],files=['r0101.mp4','r0103.mp4'];
+addEventListener('message',async e=>{if(!ok.includes(e.origin)||!e.data||!files.includes(e.data.want))return;const b=await (await fetch(e.data.want)).arrayBuffer();e.source.postMessage({want:e.data.want,buf:b},e.origin,[b]);});
+for(const o of ok)try{parent.postMessage({ready:1},o)}catch(x){}
+</script>

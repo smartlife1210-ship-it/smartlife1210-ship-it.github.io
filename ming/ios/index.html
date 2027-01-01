@@ -32,6 +32,10 @@ small{display:block;margin-top:18px;font-size:14px;color:#9AA6D6}
 <small>免費下載，遊戲內含付費項目</small>
 </main>
 <script>
+// 只記「有人點開連結」的次數；網址加 #test 不計。送不出去也不影響跳轉
+(function(){try{if(!/github\.io$/.test(location.hostname)||location.hash==='#test')return;
+var q='https://shujingtong.goatcounter.com/count?p=ming-ios&e=true&t='+encodeURIComponent('明明快報 iPhone 連結點擊')+'&r='+encodeURIComponent(document.referrer)+'&rnd='+Math.random().toString(36).slice(2);
+if(!(navigator.sendBeacon&&navigator.sendBeacon(q)))new Image().src=q}catch(e){}})();
 // 直接去商店；沒有自動跳轉時留著按鈕
 setTimeout(function(){location.href=document.getElementById('ios').href},250);
 </script>

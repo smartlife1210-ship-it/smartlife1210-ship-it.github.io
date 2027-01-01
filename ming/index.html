@@ -33,6 +33,10 @@ small{display:block;margin-top:18px;font-size:14px;color:#9AA6D6}
 <small>免費下載，遊戲內含付費項目</small>
 </main>
 <script>
+// 只記「有人點開連結」的次數；網址加 #test 不計。送不出去也不影響跳轉
+(function(){try{if(!/github\.io$/.test(location.hostname)||location.hash==='#test')return;
+var q='https://shujingtong.goatcounter.com/count?p=ming-auto&e=true&t='+encodeURIComponent('明明快報 共用連結點擊')+'&r='+encodeURIComponent(document.referrer)+'&rnd='+Math.random().toString(36).slice(2);
+if(!(navigator.sendBeacon&&navigator.sendBeacon(q)))new Image().src=q}catch(e){}})();
 // 手機自動去對應的商店；電腦或沒有自動跳轉時，留在這頁讓人自己選
 (function(){
   var u=navigator.userAgent,id=/Android/i.test(u)?'and':(/iPhone|iPad|iPod/i.test(u)||(/Macintosh/.test(u)&&navigator.maxTouchPoints>1))?'ios':'';

@@ -69,7 +69,8 @@ def page(cur,title,desc,body,css='',js='',og=None,ld=None,typ='website',barcls='
 </main>
 <footer class="in"><p>韭菜轉珠・思潮行者工作室出品・資料更新 {TODAY}</p>
 <p>免費下載，App 內購買為選購。遊戲裡的公司都用暱稱，角色、劇情和數字是遊戲內容，不是投資建議。</p>
-{"" if cur else "<p>本頁用 Meta 像素、Google 廣告代碼和 GoatCounter 統計廣告成效（例如有沒有人按下載），不收集姓名、電話、Email 等個人資料。</p>"+chr(10)}<p><a href="https://claude.ai/artifact/QqEX8sLVh1AVNb51S3Ladf#privacy">隱私權政策</a>・<a href="https://claude.ai/artifact/QqEX8sLVh1AVNb51S3Ladf#support">客服與聯絡</a>・<a href="https://www.facebook.com/share/193R9pFA4n/">臉書粉專</a></p></footer>
+{"" if cur else "<p>本頁用 Meta 像素、Google 廣告代碼和 GoatCounter 統計廣告成效（例如有沒有人按下載），不收集姓名、電話、Email 等個人資料。</p>"+chr(10)}<p>📰 <a href="https://smartlife1210-ship-it.github.io/leekking-site/news/">今日財經新聞懶人包</a>（每天早上更新）・姊妹作 <a href="https://smartlife1210-ship-it.github.io/leekking-site/">誰是韭菜王：模擬股市</a></p>
+<p><a href="https://claude.ai/artifact/QqEX8sLVh1AVNb51S3Ladf#privacy">隱私權政策</a>・<a href="https://claude.ai/artifact/QqEX8sLVh1AVNb51S3Ladf#support">客服與聯絡</a>・<a href="https://www.facebook.com/share/193R9pFA4n/">臉書粉專</a></p></footer>
 <nav class="tabbar {barcls}" aria-label="主選單">{tabs(cur,1)}</nav>
 {js}
 {GC}
